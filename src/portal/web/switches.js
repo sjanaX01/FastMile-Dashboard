@@ -31,7 +31,7 @@ function showHardware(){
   $('keepUSB').disabled=networkWriting||!valid;
   $('keepBoot').disabled=networkWriting||!valid;
   $('restoreUSB').disabled=networkWriting||!hw?.Pending;
-  put('recoveryHelp',valid?'Your Ethernet connection is verified. Keep USB off or restore it now.':'Connect over Ethernet and reopen Settings to keep USB off. Otherwise USB data will be restored automatically.');
+  put('recoveryHelp',valid?'Your Ethernet connection is verified. Keep USB off or restore it now.':'Connect over Ethernet and reopen Advance settings to keep USB off. Otherwise USB data will be restored automatically.');
   showTime()
  }else $('keepBoot').checked=false
 }
@@ -90,7 +90,7 @@ async function applySwitch(q){
   if(result.OK&&(q.Action==='keepUSBOff'||(q.Action==='usb'&&q.Value==='on')))rememberTrial(0);
   notice('deviceNotice',result.Message);
  }catch{
-  notice('deviceNotice',trial?'Reconnect over Ethernet and open Settings to confirm. Otherwise USB will return automatically.':'Could not verify the change. Refresh before retrying.')
+  notice('deviceNotice',trial?'Reconnect over Ethernet and open Advance settings to confirm. Otherwise USB will return automatically.':'Could not verify the change. Refresh before retrying.')
  }finally{
   networkWriting=false;if(pageName==='network')drawChanges();hw=null;showHardware();await loadSwitches()
  }

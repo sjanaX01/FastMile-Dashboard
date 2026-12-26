@@ -364,7 +364,7 @@ func (a *api) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	h.Set("X-Frame-Options", "DENY")
 	h.Set("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
 	if r.Method == "GET" {
-		file := map[string]string{"/": "index.html", "/style.css": "style.css", "/app.js": "app.js", "/nokia.svg": "nokia.svg", "/nokia-icon.svg": "nokia-icon.svg", "/network.js": "network.js", "/network.css": "network.css", "/switches.js": "switches.js", "/traffic.js": "traffic.js", "/sms.js": "sms.js"}[r.URL.Path]
+		file := map[string]string{"/": "index.html", "/style.css": "style.css", "/app.js": "app.js", "/nokia.svg": "nokia.svg", "/nokia-icon.svg": "nokia-icon.svg", "/network.js": "network.js", "/network.css": "network.css", "/switches.js": "switches.js", "/traffic.js": "traffic.js", "/sms.js": "sms.js", "/system.js": "system.js"}[r.URL.Path]
 		if file == "" {
 			http.NotFound(w, r)
 			return
@@ -402,6 +402,21 @@ func (a *api) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if r.URL.Path == "/api/traffic" {
 		h.Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(readTraffic())
+		return
+	}
+	if r.URL.Path == "/api/sysinfo" {
+		h.Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(readSysInfo())
+		return
+	}
+	if r.URL.Path == "/api/processes" {
+		h.Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(readProcesses())
+		return
+	}
+	if r.URL.Path == "/api/logs" {
+		h.Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(readLogs(q.Target))
 		return
 	}
 	if !gate.TryLock() {

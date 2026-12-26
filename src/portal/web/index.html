@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101010"><title>FastMile · Cellular dashboard</title><link rel="icon" type="image/svg+xml" href="/nokia-icon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/network.css"><script src="/traffic.js" defer></script><script src="/network.js" defer></script><script src="/switches.js" defer></script><script src="/app.js" defer></script></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101010"><title>FastMile · Cellular dashboard</title><link rel="icon" type="image/svg+xml" href="/nokia-icon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/network.css"><script src="/traffic.js" defer></script><script src="/network.js" defer></script><script src="/switches.js" defer></script><script src="/system.js" defer></script><script src="/app.js" defer></script></head>
 <body>
 <header><div class="wrap top"><div class="brand"><img src="/nokia.svg" width="110" height="26" alt="Nokia"><span>FastMile</span></div><nav id="account" hidden><button id="changePassword" class="flat"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/></svg>Change password</button><button id="logout" class="flat">Sign out <svg viewBox="0 0 24 24"><path d="M10 4H4v16h6m-1-8h12m-4-4 4 4-4 4"/></svg></button></nav></div></header>
 <main class="wrap">
@@ -19,12 +19,20 @@
 <aside class="sidebar" aria-label="Dashboard navigation">
 <div class="sideBrand"><img src="/nokia.svg" width="96" height="22" alt="Nokia"><span>FastMile</span></div>
 <nav class="switcher" aria-label="Dashboard sections">
-<button data-page="overview" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Overview</span><span id="tabLine" aria-hidden="true"></span></button>
+<button data-page="overview" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1z"/></svg><span>Home</span><span id="tabLine" aria-hidden="true"></span></button>
 <button data-page="network"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>Network</span></button>
 <button data-page="profiles"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><rect x="9" y="11" width="6" height="7" rx="1"/><path d="M9 14.5h6M12 11v7"/></svg><span>SIM</span></button>
 <button data-page="sms"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4V6a1 1 0 0 1 1-1z"/></svg><span>SMS</span></button>
-<button data-page="device"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span>System Info</span></button>
-<button data-page="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></button>
+<div class="navGroup" id="systemGroup">
+<button type="button" class="navParent" id="systemToggle" aria-expanded="false" aria-controls="systemSub"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><circle cx="7" cy="7.5" r=".8"/><circle cx="7" cy="16.5" r=".8"/><path d="M11 7.5h6M11 16.5h6"/></svg><span>System</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+<div class="navSub" id="systemSub" hidden>
+<button data-page="device"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 10v6M12 7h.01"/></svg><span>System info</span></button>
+<button data-page="upgrade"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-5 5m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><span>Upgrade</span></button>
+<button data-page="logs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>Log</span></button>
+<button data-page="theme"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18c1.7 0 2.5-1 2.5-2.2 0-.6-.2-1.1-.6-1.5-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.2A3.4 3.4 0 0 0 21 10.6C21 6.4 17 3 12 3z"/></svg><span>Theme</span></button>
+</div>
+</div>
+<button data-page="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Advance settings</span></button>
 </nav>
 <div class="sideFoot"><span class="sideDot" aria-hidden="true"></span><div><strong>{{LAN_IP}}</strong><small>Local LAN only</small></div></div>
 </aside>
@@ -56,6 +64,12 @@
 <div id="quick"></div></aside>
 </section>
 <div class="caption"><span id="rateStatus" role="status">Collecting traffic samples…</span><span>Current usage across all connected devices</span></div>
+<section class="panel"><div class="bar"><h2>System health</h2><button class="flat jump" data-jump="device">System info →</button></div>
+<div class="healthGrid">
+<div class="healthTile" id="tileCPU"><svg class="ringGauge" viewBox="0 0 72 72" aria-hidden="true"><circle class="ringBg" cx="36" cy="36" r="29"/><circle class="ringFg" id="ringCPU" cx="36" cy="36" r="29" stroke-dasharray="182.21" stroke-dashoffset="182.21"/></svg><div class="ringText"><strong id="homeCPU">—</strong></div><div class="healthMeta"><h3>CPU workload</h3><p id="homeCPULoad">Sampling…</p><small id="homeCPUSub">ARMv7 processor</small></div></div>
+<div class="healthTile" id="tileMem"><svg class="ringGauge" viewBox="0 0 72 72" aria-hidden="true"><circle class="ringBg" cx="36" cy="36" r="29"/><circle class="ringFg" id="ringMem" cx="36" cy="36" r="29" stroke-dasharray="182.21" stroke-dashoffset="182.21"/></svg><div class="ringText"><strong id="homeMem">—</strong></div><div class="healthMeta"><h3>Memory workload</h3><p id="homeMemVal">Reading…</p><small id="homeMemSub">System RAM</small></div></div>
+<div class="healthTile" id="tileTemp"><svg class="ringGauge" viewBox="0 0 72 72" aria-hidden="true"><circle class="ringBg" cx="36" cy="36" r="29"/><circle class="ringFg tempFg" id="ringTemp" cx="36" cy="36" r="29" stroke-dasharray="182.21" stroke-dashoffset="182.21"/></svg><div class="ringText"><strong id="homeTemp">—</strong></div><div class="healthMeta"><h3>Temperature</h3><p id="homeTempState">Reading…</p><small>Modem thermal sensor</small></div></div>
+</div></section>
 <section class="panel"><div class="bar"><h2>Radio signal</h2><div id="radioSelect"><button id="chooseLTE">LTE</button><button id="chooseNR">5G</button></div></div>
 <div id="metrics" class="metrics"></div><div class="facts" id="radioDetails"></div></section>
 <section class="panel"><div class="bar"><h2>Data connection</h2><button class="flat jump" data-jump="network">Configure →</button></div><div id="connectionDetails" class="facts"></div></section>
@@ -65,24 +79,13 @@
 <div class="netSignal"><svg class="reception" viewBox="0 0 60 36" aria-hidden="true"><rect y="27" width="9" height="9" rx="2"/><rect x="13" y="21" width="9" height="15" rx="2"/><rect x="26" y="14" width="9" height="22" rx="2"/><rect x="39" y="7" width="9" height="29" rx="2"/><rect x="52" width="8" height="36" rx="2"/></svg><span id="netLive">Reading connection…</span></div>
 <p class="notice" id="networkNotice" role="status" hidden></p>
 <div class="netLayout" id="networkControls">
-<nav class="netMenu" aria-label="Network settings">
-<button data-editor="mode" aria-controls="editMode" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="2"/><path d="M8 5a6 6 0 0 0 0 8m8-8a6 6 0 0 1 0 8M5 2a10 10 0 0 0 0 14M19 2a10 10 0 0 1 0 14M12 11 8 22m4-11 4 11m-7-3h6"/></svg><span>Mode<small id="modeSummary">—</small></span></button>
-<button data-editor="apn" aria-controls="editAPN" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>APN<small id="apnSummary">—</small></span></button>
-</nav>
-<div class="netStack" id="editMode">
-<div class="panel netPanel">
+<div class="panel netPanel" id="editMode">
 <section class="netEditor" aria-labelledby="modeTitle">
 <h2 id="modeTitle">Network mode</h2>
-<p>Choose how the router connects to your carrier.</p>
+<p>Choose how the router connects. Band options below automatically follow the selected mode.</p>
 <div id="modes" role="group" aria-label="Network mode"></div>
 </section>
-<div class="netActions">
-<div class="netValues" role="status"><span id="savedMode">Reading settings…</span><strong id="pendingMode" hidden></strong></div>
-<div class="netButtons"><button class="flat" id="discardMode" hidden>Discard</button><button id="reviewMode" class="primary" disabled>Save</button></div>
-</div>
-</div>
-<div class="panel netPanel">
-<section id="editBands" class="netEditor" aria-labelledby="bandsTitle">
+<section id="editBands" class="netEditor netDivider" aria-labelledby="bandsTitle">
 <h2 id="bandsTitle">Band selection</h2>
 <p>Select one band to lock it or several to allow them.</p>
 <div id="bandType" role="group" aria-label="Radio for band selection">
@@ -92,12 +95,11 @@
 <div id="bands" role="group" aria-label="Allowed bands"></div>
 </section>
 <div class="netActions">
-<div class="netValues" role="status"><span id="savedBands">Reading settings…</span><strong id="pendingBands" hidden></strong></div>
-<div class="netButtons"><button class="flat" id="discardBands" hidden>Discard</button><button id="reviewBands" class="primary" disabled>Save</button></div>
+<div class="netValues" role="status"><span id="savedNet">Reading settings…</span><strong id="pendingNet" hidden></strong></div>
+<div class="netButtons"><button class="flat" id="discardNet" hidden>Discard</button><button id="reviewNet" class="primary" disabled>Save</button></div>
 </div>
 </div>
-</div>
-<div class="panel netPanel" id="editAPN" hidden>
+<div class="panel netPanel" id="editAPN">
 <section class="netEditor" aria-labelledby="apnTitle">
 <h2 id="apnTitle">Access point (APN)</h2>
 <p>Choose your plan’s preset or enter the APN supplied by your carrier.</p>
@@ -158,13 +160,61 @@
 <div id="list" aria-live="polite"></div><p class="warn" id="profileNote" hidden></p>
 <details id="help"><summary>How do I add an eSIM?</summary><ol><li>Ask your carrier for an activation code for this router’s EID. Confirm that your plan supports this device.</li><li>Keep the router online. Choose <b>Add eSIM</b> and paste the full <code>LPA:1$…</code> code from your carrier.</li><li>Type <b>INSTALL</b> to confirm, then refresh the list. Enable the new profile after installation succeeds.</li></ol><p>Keep your working profile until the replacement connects. A SIM preference only controls which slot the firmware tries first.</p></details>
 </section></section>
-<section id="device" class="view" hidden><div class="heading"><div><p class="eyebrow">Nokia FastMile</p><h1>System information</h1></div></div>
-<section class="panel"><div class="bar"><h2>Hardware &amp; software</h2></div><div class="facts" id="hardware"></div></section>
-<section class="panel"><div class="bar"><h2>Management</h2></div>
-<div class="manage"><div><h3>Export network settings</h3><p>Save APNs, mode, band lists, radio readings, LAN address and firewall policy as JSON. Includes cell IDs. Excludes credentials and SIM identifiers.</p></div><button id="export">Download JSON</button></div>
-</section></section>
+<section id="device" class="view" hidden>
+<div class="heading"><div><p class="eyebrow">System</p><h1>System info</h1></div><div class="actions"><button id="sysRefresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1 6M20 4v6h-6"/></svg>Refresh</button><button id="export" disabled>Export JSON</button></div></div>
+<div class="sysBento">
+<div class="sysCol">
+<section class="panel bentoCard">
+<div class="bentoHead"><div><h2>Hardware and firmware</h2><p class="bentoSub">To install a dashboard update, see <button type="button" class="inlineLink" data-jump="upgrade">Upgrade</button>.</p></div></div>
+<div id="sysHwRows" class="kvList"></div>
+</section>
+<section class="panel bentoCard">
+<div class="bentoHead"><div><h2>Memory</h2><p class="bentoSub" id="memSub">Reading memory…</p></div></div>
+<div id="memRows" class="kvList"></div>
+</section>
+</div>
+<div class="sysCol">
+<section class="panel bentoCard">
+<div class="bentoHead"><div><h2>Processor</h2><p class="bentoSub" id="cpuSub">Sampling CPU…</p></div><button type="button" id="openProcs" class="procBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Processes</button></div>
+<div id="cpuRows" class="kvList"></div>
+</section>
+<section class="panel bentoCard">
+<div class="bentoHead"><div><h2>Storage and connections</h2><p class="bentoSub">Persistent data and configs live on flash.</p></div></div>
+<div id="storageRows" class="kvList"></div>
+</section>
+</div>
+</div>
+</section>
+<section id="upgrade" class="view" hidden>
+<div class="heading"><div><p class="eyebrow">System</p><h1>Upgrade</h1></div><button type="button" class="flat jump" data-jump="device">← System info</button></div>
+<section class="panel"><div class="bar"><h2>Current installation</h2><span class="note" id="upgradeModel">Nokia FastMile</span></div><div class="facts"><div><small>Firmware</small><span id="upgradeCurrent">—</span></div><div><small>Kernel</small><span id="upgradeKernel">—</span></div><div><small>Package formats</small><span>.zip · fastmile-one.sh</span></div><div><small>Max upload size</small><span>20 MiB</span></div></div></section>
+<section class="panel switches"><div class="bar"><h2>Dashboard update</h2><span class="note">ZIP / .sh</span></div>
+<div class="manage updateBox"><div><h3>Upload update package</h3><p>Select a <code>.zip</code> release archive (containing <code>fastmile-one.sh</code> or <code>portal</code>) or a <code>fastmile-one.sh</code> file. The dashboard verifies checksums, replaces itself, and restarts automatically.</p><small id="updateStatus" role="status"></small></div>
+<div class="updateActions"><input type="file" id="updateFile" accept=".zip,.sh,application/zip" aria-label="Update package file"><button class="primary" id="uploadUpdate" disabled>Upload &amp; update</button></div></div></section>
+</section>
+<section id="logs" class="view" hidden>
+<div class="heading"><div><p class="eyebrow">System</p><h1>Log</h1></div><div class="actions"><span class="note" id="logStamp">Ready</span><button id="logRefresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1 6M20 4v6h-6"/></svg>Refresh</button></div></div>
+<section class="panel">
+<div class="bar logBar">
+<div class="logTabs" role="group" aria-label="Log source"><button type="button" data-log="system" aria-pressed="true">System</button><button type="button" data-log="kernel" aria-pressed="false">Kernel</button><button type="button" data-log="services" aria-pressed="false">Services</button></div>
+<div class="logTools"><input type="search" id="logFilter" placeholder="Filter lines…" aria-label="Filter log lines" autocomplete="off" spellcheck="false"><button type="button" id="logCopy">Copy</button><button type="button" id="logDownload">Download</button></div>
+</div>
+<pre id="logOutput" class="logPre" tabindex="0">Open this tab to load logs from the router.</pre>
+<div class="logFoot"><span id="logMeta" class="note">0 lines</span><span class="note">Showing last 180 lines (max 32 KiB)</span></div>
+</section>
+</section>
+<section id="theme" class="view" hidden>
+<div class="heading"><div><p class="eyebrow">System</p><h1>Theme</h1></div></div>
+<section class="panel"><div class="bar"><h2>Color palette</h2><span class="note">Saved in this browser</span></div><div id="themeGrid" class="themeGrid"></div></section>
+<section class="panel switches"><div class="bar"><h2>Appearance</h2></div>
+<div class="manage"><div><h3 id="glowLabel">Subtle glow effects</h3><p>Add soft ambient glow around active indicators, signal bars, and traffic plots.</p></div>
+<button type="button" class="toggle" id="glowSwitch" role="switch" aria-checked="true" aria-labelledby="glowLabel"><span>On</span></button></div>
+<div class="manage"><div><h3 id="densityLabel">Compact layout</h3><p>Tighten card padding and spacing to fit more data on screen.</p></div>
+<button type="button" class="toggle" id="densitySwitch" role="switch" aria-checked="false" aria-labelledby="densityLabel"><span>Off</span></button></div>
+</section>
+</section>
 <section id="settings" class="view" hidden>
-<div class="heading"><div><p class="eyebrow">Nokia FastMile</p><h1>Settings</h1></div><button id="readSwitches">Refresh</button></div>
+<div class="heading"><div><p class="eyebrow">Nokia FastMile</p><h1>Advance settings</h1></div><button id="readSwitches">Refresh</button></div>
 <p class="notice" id="deviceNotice" role="status" hidden></p>
 <section class="panel switches"><div class="bar"><h2>Hardware</h2><span class="note" id="sessionLink">Checking connection…</span></div>
 <div class="manage"><div><h3 id="ipaLabel">IPA download offload</h3><p>Use the modem’s hardware to forward downloads. FullSpeed manages the carrier tunnel and both LAN ports.</p><small id="ipaDetails">Checking service…</small></div>
@@ -178,9 +228,6 @@
 <section class="panel switches"><div class="bar"><h2>Mobile network</h2></div>
 <div class="manage"><div><h3 id="roamLabel">Data roaming</h3><p>Allow mobile data when the modem reports roaming. Carrier charges may apply.</p><small id="roamDetails"></small></div>
 <button class="toggle" id="roamingSwitch" role="switch" aria-checked="false" aria-labelledby="roamLabel" aria-describedby="roamDetails" disabled><span>—</span></button></div></section>
-<section class="panel switches"><div class="bar"><h2>Dashboard update</h2><span class="note">ZIP / .sh</span></div>
-<div class="manage updateBox"><div><h3>Upload update package</h3><p>Select a <code>.zip</code> release archive (containing <code>fastmile-one.sh</code> or <code>portal</code>) or a <code>fastmile-one.sh</code> file. The dashboard verifies checksums, replaces itself, and restarts automatically.</p><small id="updateStatus" role="status"></small></div>
-<div class="updateActions"><input type="file" id="updateFile" accept=".zip,.sh,application/zip" aria-label="Update package file"><button class="primary" id="uploadUpdate" disabled>Upload &amp; update</button></div></div></section>
 <section class="panel switches"><div class="bar"><h2>Power</h2></div>
 <div class="manage"><div><h3 id="rebootLabel">Reboot router</h3><p>Restart once. All connections will drop briefly. You’ll need to type REBOOT to confirm.</p></div><div class="rebootActions"><button class="primary" id="rebootNow" disabled>Reboot now</button><button class="toggle" id="restart" role="switch" aria-checked="false" aria-labelledby="rebootLabel" disabled><span>Off</span></button></div></div></section>
 </section>
@@ -203,6 +250,7 @@
 <div class="buttons"><button id="closePassword" type="button">Cancel</button><button class="primary" id="savePassword">Save password</button></div>
 </form>
 </dialog>
+<dialog id="procDialog" aria-labelledby="procTitle"><div class="procHead"><div><p class="eyebrow">Processor</p><h2 id="procTitle">Running processes</h2></div><div class="actions"><button type="button" id="procRefresh">Refresh</button><button type="button" id="procClose">Close</button></div></div><div class="procWrap"><table class="procTable"><thead><tr><th>PID</th><th>Command</th><th>CPU</th><th>Mem</th></tr></thead><tbody id="procBody"></tbody></table></div></dialog>
 <div id="toast" role="status" hidden></div>
 <script src="/sms.js" defer></script>
 </body></html>
