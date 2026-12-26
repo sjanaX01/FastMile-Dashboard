@@ -1,0 +1,142 @@
+#!/bin/sh
+# FastMile One command line
+set -eu
+umask 077
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
+unset AOD_DIR OFFLOAD_DELAY CDPATH
+D=/systemrw/esim-portal
+K=/systemrw/fastmile-one
+O=/systemrw/offload
+[ "$(id -u)" = 0 ] || exit 1
+cd "$D"
+. "$K/ui.sh"
+usage(){
+ ui_banner < "$K/banner.txt"
+ ui_heading 'COMMANDS'
+ ui_row 'Usage' '/systemrw/fastmile COMMAND'
+ ui_row 'Inspect' 'status | radio | access | doctor | internet'
+ ui_row 'APN' 'apn [auto|plan|set ID NAME|reset]'
+ ui_row 'Radio' 'mode auto|sa|nsa|lte'
+ ui_row 'Bands' 'bands LTE|5GSA|5GNSA LIST'
+ ui_row 'Offload' 'ipa status|on|off'
+ ui_row 'Dashboard' 'dashboard status|start|restart|stop|rollback'
+ ui_row 'New dashboard login' 'password-reset'
+ ui_heading 'BEFORE CHANGING SETTINGS' "$u_warn"
+ ui_note 'APN reset restores the last CLI or automatic change.'
+ ui_warn 'Radio changes interrupt service.'
+ ui_warn 'IPA off may need VLAN 1999. Have USB access ready.'
+}
+state(){ s=$(systemctl is-active "$1" 2>/dev/null || :); ui_state "${2:-$1}" "${s:-unknown}"; }
+fields(){
+ if ui_data=$(./portal "$1-fields" 2>/dev/null) && [ -n "$ui_data" ]; then
+  while IFS='|' read -r label value; do ui_row "$label" "$value"; done <<ROWS
+$ui_data
+ROWS
+ else
+  ./portal "$1" || ui_warn "$1 information unavailable."
+ fi
+}
+internet(){
+ wan=$(awk '$2=="00000000" && $1 ~ /^rmnet_data[0-9]+$/ {print $1;exit}' /proc/net/route)
+ if [ -z "$wan" ];then ui_warn 'No mobile IPv4 route.';return 3;fi
+ for url in https://www.google.com/generate_204 https://1.1.1.1/cdn-cgi/trace;do
+  code=$(curl --noproxy '*' -4 --interface "$wan" -s -o /dev/null --max-time 6 -w '%{http_code}' "$url" || :)
+  case "$code" in 204|200) ui_row 'Mobile internet' "HTTPS OK via $wan" "$u_good";return 0;;esac
+ done
+ ui_warn 'HTTPS unverified. Check plan, APN and coverage.'
+ return 3
+}
+access(){
+ ui_heading 'ROUTER ACCESS'
+ ssh_port=$(printf '%s\n' "${SSH_CONNECTION:-}" | awk 'NF==4 && $4 ~ /^[0-9]+$/ {print $4}')
+ [ -z "$ssh_port" ] || ui_row 'SSH port' "$ssh_port"
+ web_enabled=$(timeout 8 cfgcli -g InternetGatewayDevice.X_Authentication.WebAccount.Enable 2>/dev/null | awk -F= '/Enable=/{print $NF}')
+ ui_state 'Nokia web login' "${web_enabled:-unknown}"
+ if [ -x /systemrw/aod-access/manage.sh ]; then
+   ui_row 'Access manager' '/systemrw/aod-access/manage.sh status'
+   if [ -f /systemrw/aod-access/enabled ] && grep -qF '/systemrw/aod-access/boot.sh' /configs/nonpersistant/common_function.sh 2>/dev/null; then
+     ui_state 'SSH startup' configured
+   else
+     ui_state 'SSH startup' unverified
+   fi
+   state aod-root-ssh 'SSH service'
+ else
+   for service in sshd.service ssh.service; do
+     if systemctl is-active -q "$service" 2>/dev/null; then
+       ui_row 'Native SSH' "$service active, boot $(systemctl is-enabled "$service" 2>/dev/null || :)"
+       break
+     fi
+   done
+ fi
+}
+status(){
+ ui_heading 'SYSTEM STATUS'
+ ui_row 'Device' "Nokia AOD311NK  /  $(uname -r)"
+ state esim-portal 'Dashboard'
+ state aod-offload 'FullSpeed'
+ pump=$(cat /sys/module/aod_dbpump/parameters/enable 2>/dev/null || echo unavailable)
+ case "$pump" in Y) ui_state 'IPA pump' enabled;; N) ui_state 'IPA pump' disabled;; *) ui_row 'IPA pump' "$pump";; esac
+ ui_row 'USB profile' "$(cat /etc/usb/boot_hsusb_comp 2>/dev/null || echo unavailable)"
+ ui_heading 'MOBILE NETWORK'
+ fields apn
+ fields radio
+ [ "${1:-}" != summary ] || return 0
+ lan=$(cat lan.ip 2>/dev/null || echo 192.168.0.1)
+ ui_heading 'WEB INTERFACES'
+ ui_row 'Dashboard' "https://$lan:8080/" "$u_title"
+ ui_row 'Nokia web UI' "https://$lan/" "$u_title"
+ fp=$(./portal fingerprint)
+ ui_fingerprint "$fp"
+ access
+}
+case "${1:-status}" in
+ help|-h|--help) usage;exit ;;
+ status) status "${2:-}"; exit ;;
+ access) access
+   if [ -x /systemrw/aod-access/manage.sh ];then
+     state aod-superadmin-restore 'Access manager unit'
+   fi
+   exit ;;
+ internet) internet;exit ;;
+ doctor) status; ui_heading 'OFFLOAD DIAGNOSTICS'; ui_diagnostics /bin/sh "$O/offload.sh" status; ui_heading 'INTERNET TEST'; internet;exit ;;
+esac
+exec 7>/run/fastmile-one.lock
+flock -n 7 || { ui_error 'Toolkit busy. Wait for the current operation.';exit 1; }
+case "$1" in
+ radio|apn) if [ "$#" = 1 ];then ui_heading 'MOBILE NETWORK';fields "$1";else exec ./portal "$@";fi ;;
+ mode|bands) exec ./portal "$@" ;;
+ password-reset)
+   [ ! -f /run/esim-portal.usb-pending ] || exit 1
+   login=$(./portal reset-password)
+   ui_login "$(cat lan.ip 2>/dev/null || echo 192.168.0.1)" "$login"
+   systemctl restart esim-portal.service
+   ui_ok 'Dashboard restarted. Previous sessions ended.'
+   ;;
+ ipa)
+   case "${2:-status}" in
+    on|off|status) /bin/sh "$O/offload.sh" "${2:-status}" ;;
+    *) usage;exit 2;;
+   esac ;;
+ dashboard)
+   case "${2:-status}" in
+    status) ui_heading 'DASHBOARD'; state esim-portal 'Service'; fp=$(./portal fingerprint); ui_fingerprint "$fp" ;;
+    restart) systemctl restart esim-portal ;;
+    stop) systemctl stop esim-portal ;;
+    start) /bin/sh boot.sh ;;
+    rollback)
+      test -f "$K/previous/portal" && test ! -L "$K/previous/portal" || { echo 'No earlier dashboard available.';exit 1; }
+      test ! -f /run/esim-portal.usb-pending || exit 1
+      sha256sum -c "$K/previous/portal.sha256" || exit 1
+      ln "$K/previous/portal" "$D/.restore-$$"
+      mv -f "$D/.restore-$$" portal
+      for f in boot.sh remove.sh register.sh; do
+       [ ! -f "$K/previous/$f" ] || cp -p "$K/previous/$f" "$D/$f"
+      done
+      systemctl restart esim-portal
+      echo 'Previous dashboard restored. Run the installer to restore toolkit commands.'
+      ;;
+    *) usage;exit 2;;
+   esac ;;
+ *) usage;exit 2;;
+esac

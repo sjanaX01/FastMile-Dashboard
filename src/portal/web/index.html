@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101010"><title>FastMile · Cellular dashboard</title><link rel="icon" type="image/svg+xml" href="/nokia-icon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/network.css"><script src="/traffic.js" defer></script><script src="/network.js" defer></script><script src="/switches.js" defer></script><script src="/app.js" defer></script></head>
+<body>
+<header><div class="wrap top"><div class="brand"><img src="/nokia.svg" width="110" height="26" alt="Nokia"><span>FastMile</span></div><nav id="account" hidden><button id="changePassword" class="flat"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/></svg>Change password</button><button id="logout" class="flat">Sign out <svg viewBox="0 0 24 24"><path d="M10 4H4v16h6m-1-8h12m-4-4 4 4-4 4"/></svg></button></nav></div></header>
+<main class="wrap">
+<section id="login" hidden><div class="intro">
+<h1 id="authTitle">Sign in</h1>
+<p id="authHelp" hidden></p>
+<form id="signin" method="post">
+<label for="password" id="passwordLabel">Dashboard password</label>
+<div class="entry"><input id="password" name="password" type="password" required maxlength="256" autocomplete="current-password" spellcheck="false" aria-describedby="authHelp loginmsg"><button type="button" id="reveal" class="flat">Show</button></div>
+<p id="loginmsg" role="alert"></p>
+<button class="primary wide"><span id="authSubmit">Sign in</span> <svg viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+<button type="button" class="flat wide" id="forgot">Forgot password?</button>
+</form>
+</div></section>
+<div id="dash" hidden>
+<aside class="sidebar" aria-label="Dashboard navigation">
+<div class="sideBrand"><img src="/nokia.svg" width="96" height="22" alt="Nokia"><span>FastMile</span></div>
+<nav class="switcher" aria-label="Dashboard sections">
+<button data-page="overview" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Overview</span><span id="tabLine" aria-hidden="true"></span></button>
+<button data-page="network"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>Network</span></button>
+<button data-page="profiles"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><rect x="9" y="11" width="6" height="7" rx="1"/><path d="M9 14.5h6M12 11v7"/></svg><span>SIM</span></button>
+<button data-page="sms"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4V6a1 1 0 0 1 1-1z"/></svg><span>SMS</span></button>
+<button data-page="device"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span>System Info</span></button>
+<button data-page="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></button>
+</nav>
+<div class="sideFoot"><span class="sideDot" aria-hidden="true"></span><div><strong>{{LAN_IP}}</strong><small>Local LAN only</small></div></div>
+</aside>
+<div class="content">
+<section id="overview" class="view">
+<div class="heading"><div><h1>Live cellular traffic</h1></div><div class="poll"><span id="live" role="status">Connecting…</span><button id="pause" aria-pressed="false">Pause</button></div></div>
+<div id="outage" hidden role="alert"></div>
+<section class="traffic">
+<article class="speed down">
+<h2><span aria-hidden="true">↓</span> Download</h2>
+<div class="reading"><strong id="down">—</strong> <span id="downUnit">Mbps</span></div>
+<div class="plot"><svg id="downGraph" viewBox="0 0 400 160" preserveAspectRatio="none" role="img" aria-label="Recent download rates"></svg>
+<small id="downP90"></small></div>
+<div class="axis"><span id="downAge">Start</span><span>Now</span></div>
+<details><summary>Download measurements</summary><div class="distribution"><svg id="downRange" viewBox="0 0 400 44" preserveAspectRatio="none" aria-hidden="true"></svg><div id="downStats"></div></div></details>
+</article>
+<article class="speed up">
+<h2><span aria-hidden="true">↑</span> Upload</h2>
+<div class="reading"><strong id="up">—</strong> <span id="upUnit">Mbps</span></div>
+<div class="plot"><svg id="upGraph" viewBox="0 0 400 160" preserveAspectRatio="none" role="img" aria-label="Recent upload rates"></svg>
+<small id="upP90"></small></div>
+<div class="axis"><span id="upAge">Start</span><span>Now</span></div>
+<details><summary>Upload measurements</summary><div class="distribution"><svg id="upRange" viewBox="0 0 400 44" preserveAspectRatio="none" aria-hidden="true"></svg><div id="upStats"></div></div></details>
+</article>
+<aside class="panel tower"><div class="bar"><h2>Cellular status</h2><span id="model" class="note">Nokia FastMile</span></div>
+<div class="operator"><div><div class="overline"><span id="connection">Reading modem</span><span id="technology"></span></div><strong id="operator">—</strong><p id="activeLine">Waiting for SIM information</p></div>
+<svg class="reception" viewBox="0 0 60 36" aria-label="Signal strength" role="img"><rect x="0" y="27" width="9" height="9" rx="2"/><rect x="13" y="21" width="9" height="15" rx="2"/><rect x="26" y="14" width="9" height="22" rx="2"/><rect x="39" y="7" width="9" height="29" rx="2"/><rect x="52" y="0" width="8" height="36" rx="2"/></svg></div>
+
+<div id="quick"></div></aside>
+</section>
+<div class="caption"><span id="rateStatus" role="status">Collecting traffic samples…</span><span>Current usage across all connected devices</span></div>
+<section class="panel"><div class="bar"><h2>Radio signal</h2><div id="radioSelect"><button id="chooseLTE">LTE</button><button id="chooseNR">5G</button></div></div>
+<div id="metrics" class="metrics"></div><div class="facts" id="radioDetails"></div></section>
+<section class="panel"><div class="bar"><h2>Data connection</h2><button class="flat jump" data-jump="network">Configure →</button></div><div id="connectionDetails" class="facts"></div></section>
+</section>
+<section id="network" class="view" hidden>
+<div class="heading"><h1>Network settings</h1><button id="readNetwork"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1 6M20 4v6h-6"/></svg>Refresh</button></div>
+<div class="netSignal"><svg class="reception" viewBox="0 0 60 36" aria-hidden="true"><rect y="27" width="9" height="9" rx="2"/><rect x="13" y="21" width="9" height="15" rx="2"/><rect x="26" y="14" width="9" height="22" rx="2"/><rect x="39" y="7" width="9" height="29" rx="2"/><rect x="52" width="8" height="36" rx="2"/></svg><span id="netLive">Reading connection…</span></div>
+<p class="notice" id="networkNotice" role="status" hidden></p>
+<div class="netLayout" id="networkControls">
+<nav class="netMenu" aria-label="Network settings">
+<button data-editor="mode" aria-controls="editMode" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="2"/><path d="M8 5a6 6 0 0 0 0 8m8-8a6 6 0 0 1 0 8M5 2a10 10 0 0 0 0 14M19 2a10 10 0 0 1 0 14M12 11 8 22m4-11 4 11m-7-3h6"/></svg><span>Mode<small id="modeSummary">—</small></span></button>
+<button data-editor="apn" aria-controls="editAPN" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>APN<small id="apnSummary">—</small></span></button>
+</nav>
+<div class="netStack" id="editMode">
+<div class="panel netPanel">
+<section class="netEditor" aria-labelledby="modeTitle">
+<h2 id="modeTitle">Network mode</h2>
+<p>Choose how the router connects to your carrier.</p>
+<div id="modes" role="group" aria-label="Network mode"></div>
+</section>
+<div class="netActions">
+<div class="netValues" role="status"><span id="savedMode">Reading settings…</span><strong id="pendingMode" hidden></strong></div>
+<div class="netButtons"><button class="flat" id="discardMode" hidden>Discard</button><button id="reviewMode" class="primary" disabled>Save</button></div>
+</div>
+</div>
+<div class="panel netPanel">
+<section id="editBands" class="netEditor" aria-labelledby="bandsTitle">
+<h2 id="bandsTitle">Band selection</h2>
+<p>Select one band to lock it or several to allow them.</p>
+<div id="bandType" role="group" aria-label="Radio for band selection">
+<button data-radio="5GSA" aria-pressed="true">5G SA</button><button data-radio="5GNSA" aria-pressed="false">5G NSA</button><button data-radio="LTE" aria-pressed="false">4G LTE</button>
+</div>
+<div class="bandTools"><span id="bandCount" role="status"></span><button id="clearBands" class="flat">Clear</button><button id="allBands" class="flat">Select all</button></div>
+<div id="bands" role="group" aria-label="Allowed bands"></div>
+</section>
+<div class="netActions">
+<div class="netValues" role="status"><span id="savedBands">Reading settings…</span><strong id="pendingBands" hidden></strong></div>
+<div class="netButtons"><button class="flat" id="discardBands" hidden>Discard</button><button id="reviewBands" class="primary" disabled>Save</button></div>
+</div>
+</div>
+</div>
+<div class="panel netPanel" id="editAPN" hidden>
+<section class="netEditor" aria-labelledby="apnTitle">
+<h2 id="apnTitle">Access point (APN)</h2>
+<p>Choose your plan’s preset or enter the APN supplied by your carrier.</p>
+<div id="instanceField" hidden><label for="instance">Data connection</label><select id="instance"></select></div>
+<div class="apnFields"><div><label for="provider">Carrier preset</label><select id="provider" disabled>
+<option value="airtelfwamdu.com">Airtel AirFiber</option><option value="airtelgprs.com">Airtel mobile</option><option value="jionet">Jio</option><option value="www">Vi</option><option value="bsnlnet">BSNL</option><option value="">Custom</option>
+</select></div><div><label for="apn">APN name</label><input id="apn" maxlength="100" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Enter APN" aria-describedby="apnError" disabled></div></div>
+<p id="apnError" role="status" hidden></p>
+<p class="netHint">Changing the APN won’t remove a carrier lock.</p>
+</section>
+<div class="netActions">
+<div class="netValues" role="status"><span id="savedAPN">Reading settings…</span><strong id="pendingAPN" hidden></strong></div>
+<div class="netButtons"><button class="flat" id="discardAPN" hidden>Discard</button><button id="reviewAPN" class="primary" disabled>Save</button></div>
+</div>
+</div>
+</div>
+</section>
+<section id="sms" class="view" hidden>
+<div class="heading">
+<div><h1>SMS inbox</h1><span class="note" id="smsCount">Checking messages…</span></div>
+<div class="actions"><span class="note" id="smsStamp">Checking…</span><button id="smsRefresh">Refresh</button></div>
+</div>
+<div class="mailbox" id="mailbox">
+<aside class="panel conversations" aria-label="Conversations">
+<div class="bar"><h2>Conversations</h2><button id="smsUnread" aria-pressed="false">Unread only</button></div>
+<div class="smsSearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="smsFind" aria-label="Search messages" placeholder="Search messages" autocomplete="off" spellcheck="false"></div>
+<div id="smsHint" role="status" class="empty">Checking the router…</div>
+<div id="smsRows" aria-label="Recent conversations"></div>
+</aside>
+<div class="panel reader">
+<div id="smsIntro">
+<svg viewBox="0 0 144 76" aria-hidden="true">
+<g stroke="var(--line)"><path d="M3 38h31m-13-15h8l7 7h5M21 53h8l7-7h5m100-8h-31m13-15h-8l-7 7h-5m20 23h-8l-7-7h-5"/><circle cx="18" cy="23" r="2.5"/><circle cx="126" cy="53" r="2.5"/></g>
+<rect x="47" y="21" width="50" height="34" rx="5"/><path d="m49 24 20 16q3 2 6 0l20-16m-46 28 15-15m31 15L80 37"/></svg>
+<h2>Select a conversation</h2>
+<p class="note">Opening a conversation marks its messages as read.</p>
+</div>
+<div id="smsChat" hidden>
+<div class="bar chatTop"><div id="chatWho"></div><button class="flat" id="smsBack" aria-label="Back to conversations" title="Back to conversations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+<div id="chatLog" tabindex="0" aria-label="Received messages"></div>
+<div class="chatStatus"><span id="readStatus" role="status"></span><button id="markSMS" hidden>Mark as read</button></div>
+</div>
+</div></div>
+<p class="note">Names come from the active SIM. The router inbox may include messages from earlier SIMs.</p>
+</section>
+<section id="profiles" class="view" hidden>
+<div class="heading"><div><h1>SIM</h1></div><div class="actions"><button id="refresh">Refresh</button><button id="add" class="primary" disabled>＋ Add eSIM</button></div></div>
+<p id="feedback" role="status" hidden></p>
+<section class="panel">
+<div class="bar"><h2>Mobile data</h2><span class="note" id="readerStatus">Checking reader…</span></div>
+<div class="manage"><div><h3 id="slotTitle" role="status">Checking data connection…</h3><p id="slotHint">Only one slot can be selected at a time. Switching interrupts mobile data.</p></div>
+<div class="slotButtons"><button id="physical" disabled>Physical SIM</button><button id="embedded" disabled>eSIM</button></div></div>
+</section>
+<section class="panel"><div class="bar"><h2>Current SIM</h2><span class="note" id="stamp">Reading…</span></div><div class="facts" id="simFacts"></div><div class="details" id="identifiers">
+<div><small id="eidLabel">eSIM chip ID (EID)</small><div class="idline"><code id="eid">—</code><button data-copy="EID" aria-label="Copy EID" title="Copy EID" class="flat copy"></button></div></div>
+<div><small>Current SIM ID (ICCID)</small><div class="idline"><code id="iccid">—</code><button data-copy="ICCID" aria-label="Copy ICCID" title="Copy ICCID" class="flat copy"></button></div></div></div></section>
+<section class="panel"><div class="bar"><h2>Installed eSIM profiles</h2><span class="note" id="source"></span></div>
+<div id="list" aria-live="polite"></div><p class="warn" id="profileNote" hidden></p>
+<details id="help"><summary>How do I add an eSIM?</summary><ol><li>Ask your carrier for an activation code for this router’s EID. Confirm that your plan supports this device.</li><li>Keep the router online. Choose <b>Add eSIM</b> and paste the full <code>LPA:1$…</code> code from your carrier.</li><li>Type <b>INSTALL</b> to confirm, then refresh the list. Enable the new profile after installation succeeds.</li></ol><p>Keep your working profile until the replacement connects. A SIM preference only controls which slot the firmware tries first.</p></details>
+</section></section>
+<section id="device" class="view" hidden><div class="heading"><div><p class="eyebrow">Nokia FastMile</p><h1>System information</h1></div></div>
+<section class="panel"><div class="bar"><h2>Hardware &amp; software</h2></div><div class="facts" id="hardware"></div></section>
+<section class="panel"><div class="bar"><h2>Management</h2></div>
+<div class="manage"><div><h3>Export network settings</h3><p>Save APNs, mode, band lists, radio readings, LAN address and firewall policy as JSON. Includes cell IDs. Excludes credentials and SIM identifiers.</p></div><button id="export">Download JSON</button></div>
+</section></section>
+<section id="settings" class="view" hidden>
+<div class="heading"><div><p class="eyebrow">Nokia FastMile</p><h1>Settings</h1></div><button id="readSwitches">Refresh</button></div>
+<p class="notice" id="deviceNotice" role="status" hidden></p>
+<section class="panel switches"><div class="bar"><h2>Hardware</h2><span class="note" id="sessionLink">Checking connection…</span></div>
+<div class="manage"><div><h3 id="ipaLabel">IPA download offload</h3><p>Use the modem’s hardware to forward downloads. FullSpeed manages the carrier tunnel and both LAN ports.</p><small id="ipaDetails">Checking service…</small></div>
+<button class="toggle" id="ipaSwitch" role="switch" aria-checked="false" aria-labelledby="ipaLabel" aria-describedby="ipaDetails" disabled><span>—</span></button></div>
+<div class="manage"><div><h3 id="usbLabel">USB-C data</h3><p>Connect a computer to the router over USB. This switch controls data only.</p><small id="usbDetails">Reading port status…</small></div>
+<button class="toggle" id="usbSwitch" role="switch" aria-checked="false" aria-labelledby="usbLabel" aria-describedby="usbDetails" disabled><span>—</span></button></div>
+<div id="usbTrial" hidden><h3 id="recoveryTime">Waiting for Ethernet confirmation</h3>
+<p id="recoveryHelp"></p><label class="remember"><input type="checkbox" id="keepBoot">Keep USB-C data off after reboot</label>
+<div class="trialActions"><button id="restoreUSB">Restore USB now</button><button class="primary" id="keepUSB" disabled>Keep off</button></div></div>
+</section>
+<section class="panel switches"><div class="bar"><h2>Mobile network</h2></div>
+<div class="manage"><div><h3 id="roamLabel">Data roaming</h3><p>Allow mobile data when the modem reports roaming. Carrier charges may apply.</p><small id="roamDetails"></small></div>
+<button class="toggle" id="roamingSwitch" role="switch" aria-checked="false" aria-labelledby="roamLabel" aria-describedby="roamDetails" disabled><span>—</span></button></div></section>
+<section class="panel switches"><div class="bar"><h2>Dashboard update</h2><span class="note">ZIP / .sh</span></div>
+<div class="manage updateBox"><div><h3>Upload update package</h3><p>Select a <code>.zip</code> release archive (containing <code>fastmile-one.sh</code> or <code>portal</code>) or a <code>fastmile-one.sh</code> file. The dashboard verifies checksums, replaces itself, and restarts automatically.</p><small id="updateStatus" role="status"></small></div>
+<div class="updateActions"><input type="file" id="updateFile" accept=".zip,.sh,application/zip" aria-label="Update package file"><button class="primary" id="uploadUpdate" disabled>Upload &amp; update</button></div></div></section>
+<section class="panel switches"><div class="bar"><h2>Power</h2></div>
+<div class="manage"><div><h3 id="rebootLabel">Reboot router</h3><p>Restart once. All connections will drop briefly. You’ll need to type REBOOT to confirm.</p></div><div class="rebootActions"><button class="primary" id="rebootNow" disabled>Reboot now</button><button class="toggle" id="restart" role="switch" aria-checked="false" aria-labelledby="rebootLabel" disabled><span>Off</span></button></div></div></section>
+</section>
+<footer><span>FastMile &nbsp; / &nbsp; {{LAN_IP}}</span><span>Local access only</span></footer></div></div>
+</main>
+<dialog id="settingsDialog" aria-labelledby="settingTitle"><form id="settingsForm"><p class="eyebrow">Save changes</p><h2 id="settingTitle"></h2><p id="settingWarning"></p><div id="diff"></div><div id="rebootConfirm" hidden><label for="restartWord">Type REBOOT to confirm</label><input id="restartWord" autocomplete="off"></div><div class="buttons"><button type="button" id="dismiss">Cancel</button><button id="applySetting" class="primary">Save</button></div></form></dialog>
+<dialog id="modal"><form id="confirm"><p class="eyebrow" id="context"></p><h2 id="title"></h2><p id="warning"></p>
+<div id="installFields"><label for="code">Carrier activation code</label><input type="password" id="code" placeholder="LPA:1$…" autocomplete="off" spellcheck="false" maxlength="512"><p class="note">Nokia firmware may log activation codes. Use only a code issued for this device.</p></div>
+<label for="check" id="checkLabel"></label><input id="check" spellcheck="false" autocomplete="off" required maxlength="7">
+<div class="buttons"><button type="button" id="cancel">Cancel</button><button class="primary" id="apply" disabled>Confirm</button></div></form></dialog>
+<dialog id="passwordDialog" aria-labelledby="passwordTitle">
+<form id="passwordForm" method="post">
+<p class="eyebrow">Dashboard security</p>
+<h2 id="passwordTitle">Change password</h2>
+<p id="passwordHelp">Saving signs you out on all devices. Your SSH password stays the same.</p>
+<div id="currentWrap"><label for="current">Current password</label><input id="current" type="password" autocomplete="current-password" maxlength="256" required></div>
+<label for="newPassword">New password</label><input id="newPassword" type="password" autocomplete="new-password" required maxlength="256" aria-describedby="passwordError">
+<label for="repeatPassword">Confirm new password</label><input id="repeatPassword" type="password" autocomplete="new-password" maxlength="256" required>
+<p id="passwordError" role="alert"></p>
+<div class="buttons"><button id="closePassword" type="button">Cancel</button><button class="primary" id="savePassword">Save password</button></div>
+</form>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script src="/sms.js" defer></script>
+</body></html>

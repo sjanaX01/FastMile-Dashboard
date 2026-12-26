@@ -1,0 +1,19 @@
+# Local build and editor files
+.compile-*/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Local credentials, device state and troubleshooting output
+.env
+.env.*
+*.dpapi
+*.key
+*.pem
+*.crt
+password.json
+*.log
+*.bak
