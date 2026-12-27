@@ -46,12 +46,25 @@ admin_plan() {
     admin_boot='SSH startup        unchanged'
     for old in /systemrw/aod-access /systemrw/root-ssh /systemrw/superadmin-restore.sh; do
         if [ -e "$old" ] || [ -L "$old" ]; then
+            admin_boot='SSH startup        already persistent (skipped)'
             admin_reason='existing access manager'
             return
         fi
     done
     if [ -e "$K" ] || [ -e "$D" ] || [ -e "$O" ] || [ "$layout" != fresh ]; then
-        admin_reason='existing installation'
+        if native_ssh; then
+            admin_unit=$unit
+            if [ "$boot" = enabled ]; then
+                admin_boot="SSH startup        $unit already enabled (skipped)"
+                admin_reason='already enabled on boot'
+            else
+                admin_action=boot-only
+                admin_boot="SSH startup        $unit ($boot)"
+                admin_reason='enable persistent SSH on boot'
+            fi
+        else
+            admin_reason='existing installation'
+        fi
         return
     fi
     if ! native_ssh; then
@@ -89,6 +102,7 @@ admin_apply() {
         fi
     fi
     admin_boot="SSH startup        $unit enabled (existing port ${endpoint##*:})"
+    [ "$admin_action" != boot-only ] || return 0
     [ "$admin_action" = both ] || return 1
     # Print over the current terminal before committing, in case the connection
     # drops. Use a shell builtin and stdin only. Do not store the plaintext.

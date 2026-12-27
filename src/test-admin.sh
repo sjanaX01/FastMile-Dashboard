@@ -66,8 +66,10 @@ test_case() (
     ops=''
     case "$1" in
         managed) mkdir "$base/aod-access";;
-        upgrade) mkdir "$K";;
-        prior) layout=existing;;
+        upgrade) mkdir "$K"; binding=0.0.0.0:22;;
+        upgrade-disabled) mkdir "$K"; activation=disabled; want=boot-only; ops=enable; result=0;;
+        upgrade-enabled) mkdir "$K"; activation=enabled; want=keep; ops=''; result=0;;
+        prior) layout=existing; binding=0.0.0.0:22;;
         wildcard) binding=0.0.0.0:22;want=unsupported;result=1;;
         second) extra=yes;want=unsupported;result=1;;
         foreign) SSH_CONNECTION='10.0.0.1 421 192.168.0.1 22';want=unsupported;result=1;;
@@ -108,9 +110,9 @@ test_case() (
         exit 1
     fi
     if [ "$1" = managed ]; then rmdir "$base/aod-access";fi
-    if [ "$1" = upgrade ]; then rmdir "$K";fi
+    if [ "$1" = upgrade ] || [ "$1" = upgrade-disabled ] || [ "$1" = upgrade-enabled ]; then rmdir "$K";fi
     echo "PASS $1"
 )
-for scenario in managed upgrade prior wildcard second foreign locked redirected fresh custom already-enabled fail-boot fail-password changed; do
+for scenario in managed upgrade upgrade-disabled upgrade-enabled prior wildcard second foreign locked redirected fresh custom already-enabled fail-boot fail-password changed; do
     test_case "$scenario"
 done

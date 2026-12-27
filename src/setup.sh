@@ -252,6 +252,11 @@ if ! admin_apply; then
  ui_warn 'Keep SSH open. Verify access before disconnecting.'
  ui_row 'Access check' "$admin_reason"
  partial=1
+else
+ case "$admin_action" in
+  keep) ui_ok "Persistent SSH already configured (${admin_reason}) — skipped." ;;
+  boot-only) ui_ok "Persistent SSH enabled on boot (${admin_unit})." ;;
+ esac
 fi
 sync
 if ! healthy;then
