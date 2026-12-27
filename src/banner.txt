@@ -6,6 +6,6 @@
  ██║ ╚████║╚██████╔╝██║  ██╗██║██║  ██║   ╚██████╔╝██████╔╝╚██████╔╝
  ╚═╝  ╚═══╝ ╚═════╝ ╚═╝  ╚═╝╚═╝╚═╝  ╚═╝    ╚═════╝ ╚═════╝  ╚═════╝ 
       Nokia FastMile 5G Outdoor CPE (AOD311NK) Master Toolkit
-      Created by: DC-Voltage  |  https://github.com/dc-voltage
+      Created by: sjanax01  |  https://github.com/sjanaX01/FastMile-Dashboard
 ======================================================================
        FastMile One  |  Automatic setup and local management  1.2

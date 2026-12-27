@@ -101,7 +101,7 @@ ui_login() {
     ui_row 'Open in browser' "https://$1:8080/" "$u_title"
     ui_row 'Login' 'None required (direct LAN access)' "$u_good"
     ui_row 'Boot startup' 'Enabled (persistent)' "$u_good"
-    ui_row 'Updates' 'Settings -> Dashboard update (ZIP / .sh)'
+    ui_row 'Updates' 'System -> Upgrade (ZIP / .sh)'
 }
 ui_fingerprint() {
     ui_row 'HTTPS SHA-256' "${1#HTTPS SHA-256     }"

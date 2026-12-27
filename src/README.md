@@ -58,7 +58,7 @@ On unsupported fresh configurations, check the access warnings. If boot setup su
 3. Installs the HTTPS dashboard with local assets, telemetry, APNs, bands, network mode, SIM and eSIM controls, SMS, roaming, USB data, IPA control and reboot. Availability depends on firmware. It keeps the previous dashboard executable in a private rollback directory. The original access and network configuration is preserved on an upgrade.
 4. Reads SIM and registered operator information. It preserves a connected Internet APN even if an internet test fails. It never automatically edits combined TR-069/Internet, IMS, credentialed, ambiguous or unrecognized profiles. On an eligible disconnected Internet-only profile it tries a matching carrier preset, reads back the result and attempts to restore the prior APN if no data session comes up. An APN name cannot change subscription entitlements.
 5. Keeps existing USB networking. On an idle, compatible 90DB configuration it tries the built-in 9057 RNDIS/ECM profile and saves that choice after verifying the LAN bridge. No ADB activation or modem partition flashing.
-6. Reuses matching FullSpeed v2.0 or stages it once. It includes the DeX IPA engine, manages both LAN ports and disables the carrier EoGRE tunnel. First activation can interrupt connectivity or trigger a firmware restart. Keep PoE connected. If the session drops, allow startup to finish, then reconnect and run `/systemrw/fastmile doctor`. Offload can reduce CPU overhead. It cannot override an ISP plan or physical link speed.
+6. Reuses matching FullSpeed v2.0 or stages it once. It includes the IPA offload engine, manages both LAN ports and disables the carrier EoGRE tunnel. First activation can interrupt connectivity or trigger a firmware restart. Keep PoE connected. If the session drops, allow startup to finish, then reconnect and run `/systemrw/fastmile doctor`. Offload can reduce CPU overhead. It cannot override an ISP plan or physical link speed.
 
 The final HTTPS check makes small requests through the cellular IPv4 interface to Google and Cloudflare. A failed check can reflect DNS, coverage, carrier policy or a blocked test endpoint. It does not cause an APN change. The test measures reachability, not throughput.
 
@@ -83,9 +83,10 @@ Run one management operation at a time. Reinstall to refresh the package. A seco
 
 ## Sources and build
 
-- [DC-Voltage](https://github.com/dc-voltage/airtel-nokia-311nk) supplied the banner and the APN and radio operation reference. The CLI uses local Nokia services over SSH. The original host-side login and remote unlock routines are not needed.
-- [DeX IPA](https://github.com/dexapro-on-lexapro/Nokia-Fastmile-IPA/tree/4a2df8a6f350a225f57664b764b97d2061467b44) supplied the offload engine and module source. The build checks the shared module hashes against its installer.
-- [FullSpeed](https://github.com/dexdigi-tech/Nokia-FastMile-AOD311NK-FullSpeed) v2.0 supplies the active installer with integrated IPA. Do not stack the two installers.
+- [sjanax01 / FastMile-Dashboard](https://github.com/sjanaX01/FastMile-Dashboard) maintains this installer, dashboard UI, and automated setup workflow.
+- [airtel-nokia-311nk](https://github.com/dc-voltage/airtel-nokia-311nk) supplied the APN and radio operation reference. The CLI uses local Nokia services over SSH. The original host-side login and remote unlock routines are not needed.
+- [Nokia-Fastmile-IPA](https://github.com/dexapro-on-lexapro/Nokia-Fastmile-IPA/tree/4a2df8a6f350a225f57664b764b97d2061467b44) supplied the offload engine and module source. The build checks the shared module hashes against its installer.
+- [Nokia-FastMile-AOD311NK-FullSpeed](https://github.com/dexdigi-tech/Nokia-FastMile-AOD311NK-FullSpeed) v2.0 supplies the active installer with integrated IPA. Do not stack the two installers.
 - The vendor folder contains the original supplied access script for reference. Only the file validation and configuration reading helpers are extracted at build time. Do not run the original on top of this setup.
 - See `vendor/LICENSE-DC` and `vendor/LICENSE-GPL2`. The existing dashboard source is in `portal`. Its older manual first-sign-in instructions apply to standalone deployment only. FastMile One initializes the password automatically.
 

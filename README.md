@@ -1,6 +1,13 @@
-# FastMile One
+# FastMile Dashboard (FastMile One)
 
-Dashboard, CLI, automatic APN detection and FullSpeed with IPA for the Nokia FastMile AOD311NK.
+Maintained by **sjanax01**.
+
+One-command automated setup for the Nokia FastMile 5G Outdoor CPE (**AOD311NK**). Connect over SSH and run the script once — it automatically:
+
+1. Verifies persistent SSH (configures boot persistence if not already set; skips if already configured).
+2. Installs the custom LAN dashboard on port `8080` (direct LAN access, no password prompt, boot-persistent).
+3. Auto-detects and checks the carrier APN.
+4. Installs and enables **FullSpeed v2.0** with **IPA** hardware download offload.
 
 **Preview the terminal** with `.\run.cmd preview` on Windows or `sh run.sh preview` on Linux and macOS. It uses sample data and makes no SSH connection. Set `NO_COLOR=1` for plain output.
 
@@ -13,11 +20,18 @@ Open a terminal in this folder. You need root SSH access and a verified host key
 | Windows PowerShell | `.\run.cmd 192.168.0.1 22` | `.\run.cmd status 192.168.0.1 22` |
 | Linux or macOS | `sh run.sh 192.168.0.1 22` | `sh run.sh status 192.168.0.1 22` |
 
-Enter your SSH password if prompted. The script handles the transfer. No ZIP required. After [editing the source](START-HERE.md#edit-and-update), run the same command to rebuild and update.
+Enter your SSH password if prompted. The script handles the transfer and setup automatically. No ZIP required. After [editing the source](START-HERE.md#edit-and-update), run the same command to rebuild and update.
 
-Keep PoE connected. Save any new passwords shown under **Dashboard Login** and **Router Access**. If SSH disconnects during activation, wait for startup and check status. Use Ethernet **VLAN 0 with DHCP** for FullSpeed.
+Keep PoE connected. If SSH disconnects during offload activation, wait for startup and check status. Use Ethernet **VLAN 0 with DHCP** for FullSpeed.
 
-Open the [dashboard](https://192.168.0.1:8080/) or the URL printed by the installer. Updates keep your password. [Forgot your password?](START-HERE.md#missing-dashboard-password)
+Once complete, the terminal prints your dashboard URL: open [https://192.168.0.1:8080/](https://192.168.0.1:8080/) (or the LAN URL printed by the installer). Future updates can also be uploaded directly inside **System → Upgrade** (`.zip` or `fastmile-one.sh`).
+
+## Projects used
+
+- [sjanaX01/FastMile-Dashboard](https://github.com/sjanaX01/FastMile-Dashboard) — this custom dashboard, UI, updater, and automated setup toolkit
+- [dexapro-on-lexapro/Nokia-Fastmile-IPA](https://github.com/dexapro-on-lexapro/Nokia-Fastmile-IPA) — IPA offload engine and kernel module source
+- [dexdigi-tech/Nokia-FastMile-AOD311NK-FullSpeed](https://github.com/dexdigi-tech/Nokia-FastMile-AOD311NK-FullSpeed) — FullSpeed v2.0 installer with integrated IPA
+- [dc-voltage/airtel-nokia-311nk](https://github.com/dc-voltage/airtel-nokia-311nk) — APN and radio operation reference
 
 ## Uninstall
 

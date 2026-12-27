@@ -271,9 +271,11 @@ print_logins
 trap - EXIT
 if [ "$partial" = 1 ];then
  ui_heading 'FINISHED WITH WARNINGS' "$u_warn"
+ ui_row 'Dashboard URL' "https://$lan:8080/" "$u_title"
  ui_row 'Diagnostics' '/systemrw/fastmile doctor'
  exit 3
 fi
 ui_heading 'SETUP COMPLETE' "$u_good"
+ui_row 'Dashboard URL' "https://$lan:8080/" "$u_title"
 ui_note 'For Ethernet offload, use VLAN 0 and DHCP.'
 printf '\n'
