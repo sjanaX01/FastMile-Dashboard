@@ -81,15 +81,15 @@ try {
         } elseif ($token -cin 'install','update','check','build','verify','preview','status','doctor','password-reset','save-login','forget-login','help','--help','-h') {
             if ($Mode) { throw 'Only one action is allowed.' }
             $Mode = if ($token.StartsWith('-')) { 'help' } else { $token }
-        } else { throw 'Use Run.cmd help for available commands.' }
+        } else { throw 'Use run.cmd help for available commands.' }
     }
     if (-not $Mode) { $Mode = 'install' }
     if ($Mode -eq 'help') {
         Write-KitLine "`n  FASTMILE ONE   /   HELP"
         Write-Host @'
-    Install or update   Run.cmd 192.168.0.1 22
-    Named arguments     Run.cmd --host 192.168.0.1 --port 22
-    Usage               Run.cmd [action] [IP [PORT]]
+    Install or update   run.cmd 192.168.0.1 22
+    Named arguments     run.cmd --host 192.168.0.1 --port 22
+    Usage               run.cmd [action] [IP [PORT]]
 '@
         Write-KitLine "`n  LOCAL TOOLS"
         Write-Host @'
@@ -110,7 +110,7 @@ try {
         exit 0
     }
     if ($Mode -eq 'verify') {
-        if (-not (Test-CurrentBuild)) { throw 'Source or output differs. Run Run.cmd build to rebuild locally.' }
+        if (-not (Test-CurrentBuild)) { throw 'Source or output differs. Run run.cmd build to rebuild locally.' }
         Write-KitLine "`n  FASTMILE ONE   /   VERIFY"
         Write-KitLine '    [OK]   Source and both installers verified.' Green
         exit 0
@@ -160,10 +160,10 @@ try {
     & $exe $Mode
     $code = $LASTEXITCODE
     if ($Mode -eq 'install' -and $code -in -1,255) {
-        Write-Host "If SSH closed during offload activation, wait for startup and check with .\Run.cmd status $target $port before reinstalling."
+        Write-Host "If SSH closed during offload activation, wait for startup and check with .\run.cmd status $target $port before reinstalling."
     }
     if ($code -eq 255 -and $env:AOD_SSH_PASSWORD) {
-        Write-Host "If the saved password is outdated, clear AOD_SSH_PASSWORD and run Run.cmd forget-login $target $port to use the terminal prompt."
+        Write-Host "If the saved password is outdated, clear AOD_SSH_PASSWORD and run run.cmd forget-login $target $port to use the terminal prompt."
     }
     exit $code
 } catch {

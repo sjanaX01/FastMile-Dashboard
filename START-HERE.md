@@ -2,7 +2,7 @@
 
 ## Preview the terminal
 
-Use `.\Run.cmd preview` or `sh run.sh preview` for a local demonstration with sample data. Cyan separates sections, green marks successful checks, amber highlights warnings, red marks errors and magenta highlights new passwords. Narrow terminals use a compact header. Redirected output is plain text. To disable color in a terminal, set `$env:NO_COLOR='1'` in PowerShell or `export NO_COLOR=1` in a Unix shell.
+Use `.\run.cmd preview` or `sh run.sh preview` for a local demonstration with sample data. Cyan separates sections, green marks successful checks, amber highlights warnings, red marks errors and magenta highlights new passwords. Narrow terminals use a compact header. Redirected output is plain text. To disable color in a terminal, set `$env:NO_COLOR='1'` in PowerShell or `export NO_COLOR=1` in a Unix shell.
 
 ## Run the installer
 
@@ -10,12 +10,12 @@ Copy this whole folder to your computer. Open a terminal here. Pick the row for 
 
 | Computer | Install or update | Local verification only |
 | --- | --- | --- |
-| Windows x64, PowerShell | `.\Run.cmd 192.168.0.1 22` | `.\Run.cmd verify` |
+| Windows x64, PowerShell | `.\run.cmd 192.168.0.1 22` | `.\run.cmd verify` |
 | Linux or macOS, Terminal | `sh run.sh 192.168.0.1 22` | `sh run.sh verify` |
 
-Replace the IP and port with your router's SSH details. Omitting the action installs or updates. Named options also work, for example `sh run.sh --host 192.168.0.1 --port 22`. For a compatibility check only, use `sh run.sh check 192.168.0.1 22` or `.\Run.cmd check 192.168.0.1 22`. Use the same IP and port with `status`, `doctor`, `save-login` or `forget-login`. The last two commands are for Windows only.
+Replace the IP and port with your router's SSH details. Omitting the action installs or updates. Named options also work, for example `sh run.sh --host 192.168.0.1 --port 22`. For a compatibility check only, use `sh run.sh check 192.168.0.1 22` or `.\run.cmd check 192.168.0.1 22`. Use the same IP and port with `status`, `doctor`, `save-login` or `forget-login`. The last two commands are for Windows only.
 
-On Windows, double-clicking **Run.cmd** does the same thing and keeps the last screen visible. For automation use the explicit `install` or `update` argument. Each computer uses its own SSH login settings. No ZIP, source upload or internet download is needed for the prebuilt release.
+On Windows, double-clicking **run.cmd** does the same thing and keeps the last screen visible. For automation use the explicit `install` or `update` argument. Each computer uses its own SSH login settings. No ZIP, source upload or internet download is needed for the prebuilt release.
 
 ## Before your first connection
 
@@ -25,7 +25,7 @@ The SSH arguments select the connection. They never reconfigure the Nokia's addr
 
 - **Password prompt** appears automatically in the terminal if OpenSSH needs a password. Type the current router SSH password at `root@192.168.0.1's password:` and press Enter. Nothing appears while you type. The runner does not save this entry.
 - **Unattended login** works with an already configured SSH key or agent on any supported host.
-- **Windows password login** can be configured once with `.\Run.cmd save-login`. Enter the existing SSH password at the hidden prompt. Windows protects the saved value for your user account in `%LOCALAPPDATA%\FastMile-One`, outside this folder. Use `.\Run.cmd forget-login` to remove it. An existing `AOD_SSH_PASSWORD` in the process takes priority. The standalone EXE does not read this saved file.
+- **Windows password login** can be configured once with `.\run.cmd save-login`. Enter the existing SSH password at the hidden prompt. Windows protects the saved value for your user account in `%LOCALAPPDATA%\FastMile-One`, outside this folder. Use `.\run.cmd forget-login` to remove it. An existing `AOD_SSH_PASSWORD` in the process takes priority. The standalone EXE does not read this saved file.
 - **Linux and macOS** use the normal OpenSSH terminal prompt if a key is unavailable. Use a configured SSH key for unattended runs.
 
 Run `check` instead of `install` to check compatibility without applying changes. Keep PoE connected. FullSpeed activation can interrupt Ethernet or restart the router. On a compatible fresh install, setup can change the root password. Save any new passwords shown under **Dashboard Login** and **Router Access** and test a second login before disconnecting. Update the Windows saved login if the root password changed. Existing installations keep their passwords. The dashboard is at [https://192.168.0.1:8080/](https://192.168.0.1:8080/).
@@ -36,7 +36,7 @@ If you see **unchanged (existing account)**, the password you previously set sti
 
 | Computer | Generate a replacement dashboard password |
 | --- | --- |
-| Windows | `.\Run.cmd password-reset 192.168.0.1 22` |
+| Windows | `.\run.cmd password-reset 192.168.0.1 22` |
 | Linux or macOS | `sh run.sh password-reset 192.168.0.1 22` |
 
 Use your own SSH IP and port. This prints a new password, restarts the dashboard, and leaves the root SSH and Nokia web passwords alone. No reinstallation is needed.
@@ -44,7 +44,7 @@ Use your own SSH IP and port. This prints a new password, restarts the dashboard
 ## Edit and update
 
 1. Edit the files under `src`. Save shell files as UTF-8 with LF line endings. For a first edit, change the last line of `src/banner.txt`.
-2. Run the same install command. It checks the source and output hashes, rebuilds when needed, runs tests, and uploads the verified package through SSH. A failed build stops deployment. To try just the build offline, use `.\Run.cmd build` or `sh run.sh build`.
+2. Run the same install command. It checks the source and output hashes, rebuilds when needed, runs tests, and uploads the verified package through SSH. A failed build stops deployment. To try just the build offline, use `.\run.cmd build` or `sh run.sh build`.
 3. Inspect the terminal report. Use `status` for current services or `doctor` for diagnostics. If activation disconnects the session, allow the router to finish starting before running `doctor`.
 
 | Change | Edit |

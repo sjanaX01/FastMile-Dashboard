@@ -14,7 +14,7 @@ An offline installer and LAN dashboard for an already accessible Nokia FastMile 
 sh /tmp/fastmile-one.sh
 ```
 
-**From Windows x64**, start with `Run.cmd` in the parent folder. For a standalone prebuilt launcher, open PowerShell in `dist`. Use Windows OpenSSH with the Nokia’s verified host key already in known_hosts. The default connection is `root@192.168.0.1` on port 2222. Set `AOD_PORT` in the current process if needed. OpenSSH prompts for the existing SSH password when needed. You can also use a working SSH key or supply `AOD_SSH_PASSWORD` in the process environment for an unattended run. The launcher never accepts an unknown or changed host key.
+**From Windows x64**, start with `run.cmd` in the parent folder. For a standalone prebuilt launcher, open PowerShell in `dist`. Use Windows OpenSSH with the Nokia’s verified host key already in known_hosts. The default connection is `root@192.168.0.1` on port 2222. Set `AOD_PORT` in the current process if needed. OpenSSH prompts for the existing SSH password when needed. You can also use a working SSH key or supply `AOD_SSH_PASSWORD` in the process environment for an unattended run. The launcher never accepts an unknown or changed host key.
 
 ```powershell
 .\FastMile-One.exe
@@ -89,4 +89,4 @@ Run one management operation at a time. Reinstall to refresh the package. A seco
 - The vendor folder contains the original supplied access script for reference. Only the file validation and configuration reading helpers are extracted at build time. Do not run the original on top of this setup.
 - See `vendor/LICENSE-DC` and `vendor/LICENSE-GPL2`. The existing dashboard source is in `portal`. Its older manual first-sign-in instructions apply to standalone deployment only. FastMile One initializes the password automatically.
 
-Use `Run.cmd build` from the parent folder on Windows x64 with Python 3.11+, Node.js, Git for Windows and Go 1.25+. Tests, ARMv7 cross-compilation, assembly, Windows cross-compilation and checksums run locally. Files go to the sibling `dist` directory. No router credentials, SIM details, or live TLS keys are bundled.
+Use `run.cmd build` from the parent folder on Windows x64 with Python 3.11+, Node.js, Git for Windows and Go 1.25+. Tests, ARMv7 cross-compilation, assembly, Windows cross-compilation and checksums run locally. Files go to the sibling `dist` directory. No router credentials, SIM details, or live TLS keys are bundled.

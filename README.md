@@ -2,7 +2,7 @@
 
 Dashboard, CLI, automatic APN detection and FullSpeed with IPA for the Nokia FastMile AOD311NK.
 
-**Preview the terminal** with `.\Run.cmd preview` on Windows or `sh run.sh preview` on Linux and macOS. It uses sample data and makes no SSH connection. Set `NO_COLOR=1` for plain output.
+**Preview the terminal** with `.\run.cmd preview` on Windows or `sh run.sh preview` on Linux and macOS. It uses sample data and makes no SSH connection. Set `NO_COLOR=1` for plain output.
 
 ## Install or update
 
@@ -10,7 +10,7 @@ Open a terminal in this folder. You need root SSH access and a verified host key
 
 | Computer | Install or update | Check status |
 | --- | --- | --- |
-| Windows PowerShell | `.\Run.cmd 192.168.0.1 22` | `.\Run.cmd status 192.168.0.1 22` |
+| Windows PowerShell | `.\run.cmd 192.168.0.1 22` | `.\run.cmd status 192.168.0.1 22` |
 | Linux or macOS | `sh run.sh 192.168.0.1 22` | `sh run.sh status 192.168.0.1 22` |
 
 Enter your SSH password if prompted. The script handles the transfer. No ZIP required. After [editing the source](START-HERE.md#edit-and-update), run the same command to rebuild and update.
