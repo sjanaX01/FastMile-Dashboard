@@ -27,7 +27,7 @@ function selectTab(name){
  const next=document.querySelector('[data-page="'+name+'"]'),line=$('tabLine');
  if(!next||!line)return;
  if(typeof SYSTEM_PAGES!=='undefined'&&SYSTEM_PAGES.includes(name)){
-  setSystemMenu(true);
+  if(!mobileNav.matches)setSystemMenu(true);
   if($('systemToggle'))$('systemToggle').setAttribute('data-active','true');
  }else if($('systemToggle')){
   $('systemToggle').removeAttribute('data-active');
@@ -42,7 +42,8 @@ function selectTab(name){
  next.append(line);
  if(!from?.width)return;
  const to=line.getBoundingClientRect();
- const vertical=matchMedia('(min-width: 861px)').matches;
+ const vertical=!mobileNav.matches;
+ if(!vertical&&(next.closest('.navSub')||from.top<to.top-10))return;
  if(vertical&&to.height)tabSlide=line.animate([
   {transform:'translateY('+(from.top-to.top)+'px) scaleY('+(from.height/to.height)+')'},
   {transform:'none'}
@@ -54,8 +55,10 @@ function selectTab(name){
 }
 function toPage(name){
  selectTab(name);
+ if(mobileNav.matches)setSystemMenu(false);
  if(pageName==='sms'&&name!=='sms')leaveSMS();
  pageName=name;
+ $('live').hidden=name!=='overview';
  if(name==='sms')loadSMS();
  if(name==='overview'&&!paused){pollTraffic();if(typeof loadSysInfo==='function')loadSysInfo(true)}
  document.querySelectorAll('.view').forEach(n=>n.hidden=n.id!==name);
@@ -67,6 +70,9 @@ function toPage(name){
  if(name==='settings')loadSwitches();
  if(name==='profiles'&&!busy&&!reading){if(!state)refresh();else if(Date.now()-lastGood>4900)poll()}
  if(name==='overview'&&!paused&&(!radio||Date.now()-lastGood>4900))poll();
+ const title=$(name).querySelector('h1');
+ document.title=title.textContent+' · FastMile';
+ title.tabIndex=-1;title.focus({preventScroll:true});
  window.scrollTo(0,0)
 }
 function graph(canvas,values,height=55){
@@ -91,15 +97,17 @@ function collect(t){
 }
 function renderSignal(){
  if(!radio)return;
- const activeIsNR=/NR|5G/i.test(radio.Tech||'')||!!radio.NR.Band;
- const k=activeIsNR?'NR':'LTE';
- const r=radio[k];const isNR=k==='NR';
+ const available=['NR','LTE'].filter(key=>radio[key].Band||radio[key].RSRP);
+ const primary=available[0]||(/NR|5G/i.test(radio.Tech||'')?'NR':'LTE');
+ const k=available.includes(preferredRadio)?preferredRadio:primary;
+ const r=radio[k],isNR=k==='NR';
  for(const x of ['NR','LTE']){
   const btn=$('choose'+x);
-  btn.hidden=(x!==k);
-  btn.disabled=false;
-  btn.setAttribute('aria-pressed','true');
+  btn.hidden=available.length<2;
+  btn.setAttribute('aria-pressed',String(x===k));
  }
+ $('singleRadio').hidden=available.length===2;
+ put('singleRadio',available.length?(isNR?'5G':'LTE'):'No signal data');
  $('metrics').replaceChildren();
  for(const [f,title,unit] of [['RSRP','Signal power','dBm'],['RSRQ','Signal quality','dB'],['SNR','Signal to noise','dB'],['RSSI','Received power','dBm']]){
   const box=el('div'),measure=el('div','measure'),svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -108,8 +116,10 @@ function renderSignal(){
   measure.append(el('strong','',r[f]||'—'),el('span','',unit));box.append(el('small','',title+' · '+f),measure,svg);$('metrics').append(box)
  }
  facts('radioDetails',[['Band',r.Band],['Bandwidth',r.Width?.replace(/^([\d.]+)M$/,'$1 MHz')],['PCI',r.PCI],[isNR?'NR-ARFCN':'EARFCN',r.ARFCN],[isNR?'NCI':'LTE cell ID',r.Cell],[isNR?'gNB ID':'eNB ID',r.Station],['Tracking area',r.Area],['CQI / Rank',[r.CQI||'—',r.Rank||'—'].join(' / ')]]);
- const power=r.RSRP;
+ // The connection indicator follows the primary radio even when inspecting the other band.
+ const power=radio[primary].RSRP;
  const score=power?[ -125,-115,-105,-95,-85 ].filter(x=>Number(power)>=x).length:0;
+ document.querySelector('.tower .reception').setAttribute('aria-label',power?score+' of 5 bars':'Signal unavailable');
  document.querySelectorAll('.reception').forEach(meter=>meter.querySelectorAll('rect').forEach((n,i)=>n.classList.toggle('lit',i<score)))
 }
 function renderDevice(){
@@ -119,7 +129,9 @@ function renderDevice(){
 function present(t){
  collect(t);radio=t;showDataLine(t);
  const p=t.APNs?.find(a=>a.ConnectionState&&a.Services?.includes('INTERNET'))||t.APNs?.find(a=>a.ConnectionState)||t.APNs?.[0];
- put('connection',t.DataSIM&&!(t.DataSIM==='USIM'&&state?.EID)?'Data connected':t.RequestedSIM?'Data unconfirmed':t.Status==='Up'?'Radio up':'Data disconnected');
+ const connected=!!t.DataSIM&&!(t.DataSIM==='USIM'&&state?.EID);
+ put('connection',connected?'Data connected':t.RequestedSIM?'Data unconfirmed':t.Status==='Up'?'Radio up':'Data disconnected');
+ $('connection').dataset.connected=String(connected);
  put('technology',techName(t.Tech));put('operator',t.Operator||state?.Carrier||'No operator');
  put('activeLine',[t.SIMType,t.SIMStatus,t.Combo||t.NR.Band||t.LTE.Band].filter(Boolean).join('  ·  ')||'Searching');
  facts('connectionDetails',[['Data APN',p?.AccessPointName],['Configured mode',modeNames[t.Access.AccessModeNo]],['Radio service',t.Service==='SRV'?'In service':t.Service],['Interface',t.Status],['Network (PLMN)',t.PLMN],['Roaming',t.Roaming],['IPv4',p?.IPv4Address],['IPv6',p?.IPv6Address]]);
@@ -128,7 +140,7 @@ function present(t){
  networkReading(t);
 }
 setInterval(()=>{
- if(!radio||radio.Up<=0||document.hidden)return;
+ if(!radio||radio.Up<=0||document.hidden||paused&&pageName==='overview')return;
  const u=duration(liveUptime());
  const q=$('quick')?.lastElementChild?.lastElementChild;
  if(q)q.textContent=u;
@@ -136,16 +148,25 @@ setInterval(()=>{
  if(hw)hw.textContent=u;
 },1000);
 function notice(id,s){$(id).textContent=s;$(id).hidden=!s}
+function showLive(status){
+ const current=paused?'paused':status;
+ $('live').dataset.state=current;
+ const label=({paused:'Paused',offline:'Offline',live:'Live',waiting:'Connecting…'})[current];
+ if($('live').textContent!==label)put('live',label);
+ $('live').title=status==='live'?'Last modem reading at '+timeText():'';
+}
 async function poll(manual=false){
- if(reading||networkWriting||busy||checking||document.hidden||$('dash').hidden||(!manual&&paused))return;
+ if(reading||networkWriting||busy||checking||document.hidden||$('dash').hidden||(!manual&&paused&&pageName==='overview'))return;
  reading=true;$('readNetwork').disabled=true;
  try{
   const t=await api('telemetry');
   if(!t.Status&&!t.Operator&&!t.Access?.AccessModeNo)throw Error('Modem unavailable');
+  if(paused&&pageName==='overview'&&!manual&&!firstRead)return;
   lastGood=Date.now();present(t);
-  notice('outage','');put('live',paused?'Paused':'Live · '+timeText())
+  notice('outage','');showLive('live')
  }catch(e){
-  showDataLine(null);document.querySelectorAll('.netSignal .lit').forEach(n=>n.classList.remove('lit'));put('netLive','Connection unavailable · Refresh to retry');put('live','Offline');notice('outage','Could not refresh. Any values shown are from the last successful reading.');
+  $('connection').dataset.connected='false';put('connection','Last known status');
+  showDataLine(null);document.querySelectorAll('.netSignal .lit').forEach(n=>n.classList.remove('lit'));put('netLive','Connection unavailable · Refresh to retry');showLive('offline');notice('outage','Could not refresh. Any values shown are from the last successful reading.');
   if(pageName==='network')notice('networkNotice','Could not read the latest settings. Refresh to try again.')
  }finally{reading=false;$('readNetwork').disabled=false}
  if(firstRead||(!state&&pageName==='profiles')){firstRead=false;await refresh()}
@@ -392,7 +413,14 @@ function startNetwork(){
  for(const b of document.querySelectorAll('[data-page],[data-jump]'))b.onclick=()=>toPage(b.dataset.page||b.dataset.jump);
  startEditors();
  for(const k of ['LTE','NR'])$('choose'+k).onclick=()=>{preferredRadio=k;renderSignal()};
- $('pause').onclick=()=>{paused=!paused;put('pause',paused?'Resume':'Pause');$('pause').setAttribute('aria-pressed',paused);put('live',paused?'Paused':'Refreshing…');if(!paused){poll();pollTraffic()}else put('rateStatus','Traffic paused')};
+ $('pause').onclick=()=>{
+  paused=!paused;
+  put('pauseText',paused?'Resume':'Pause');
+  $('pause').setAttribute('aria-pressed',paused);
+  showLive('waiting');
+  put('rateStatus',paused?'Live updates paused':'Collecting traffic samples…');
+  if(!paused){poll();pollTraffic();loadSysInfo(true)}
+ };
  $('readNetwork').onclick=()=>{notice('networkNotice','');poll(true)};
  $('export').onclick=exportSettings;
  $('dismiss').onclick=()=>$('settingsDialog').close();$('restartWord').oninput=()=>$('applySetting').disabled=$('restartWord').value!=='REBOOT';

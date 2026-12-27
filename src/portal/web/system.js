@@ -1,5 +1,6 @@
 "use strict";
-const SYSTEM_PAGES=['device','upgrade','logs','theme'];
+const SYSTEM_PAGES=['device','upgrade','logs','theme','settings'];
+const mobileNav=matchMedia('(max-width: 860px)');
 let sysData=null,sysBusy=false,sysLast=0,logSource='system',logRaw='',logBusy=false;
 const THEME_KEY='fm_theme',GLOW_KEY='fm_glow',DENSITY_KEY='fm_density';
 const THEMES=[
@@ -78,20 +79,59 @@ function renderDeviceDetails(){
  syncUpgradeMeta();
 }
 const RING_CIRC=2*Math.PI*29;
+let cpuHistory=[];
+function accentHex(){
+ return getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#70a9ff';
+}
+function drawCPUGraph(color){
+ const svg=$('cpuGraph');if(!svg)return;
+ const ns='http://www.w3.org/2000/svg';
+ const W=600;
+ svg.replaceChildren();
+ const add=(tag,attrs,parent=svg)=>{
+  const n=document.createElementNS(ns,tag);
+  for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);
+  parent.append(n);return n;
+ };
+ if(!cpuHistory.length){put('cpuAge','Start');$('cpuP90').textContent='';return}
+ const values=cpuHistory.map(p=>p.v);
+ const sorted=values.slice().sort((a,b)=>a-b);
+ const pctile=f=>sorted[Math.ceil(sorted.length*f)-1];
+ const peak=sorted.at(-1),p90=pctile(.9);
+ const max=Math.min(100,Math.max(20,peak*1.18));
+ const first=cpuHistory[0].t,last=cpuHistory.at(-1).t,span=Math.max(last-first,1);
+ const x=t=>cpuHistory.length===1?W:W*(t-first)/span;
+ const y=v=>112-100*Math.max(0,Math.min(max,v))/max;
+ const pts=cpuHistory.length===1?[[0,y(values[0])],[W,y(values[0])]]:cpuHistory.map(p=>[x(p.t),y(p.v)]);
+ const path=curve(pts);
+ const grad=add('linearGradient',{id:'cpuGrad',x1:0,x2:0,y1:0,y2:1},add('defs',{}));
+ add('stop',{offset:'0%','stop-color':color,'stop-opacity':'.28'},grad);
+ add('stop',{offset:'100%','stop-color':color,'stop-opacity':'.02'},grad);
+ add('path',{fill:'url(#cpuGrad)',stroke:'none',d:path+' L600,120 H0 Z'});
+ if(values.length>=3){
+  const py90=y(p90).toFixed(1);
+  add('line',{x1:0,x2:W,y1:py90,y2:py90,stroke:'rgba(255,255,255,.36)','stroke-width':1,'stroke-dasharray':'4 3'});
+  put('cpuP90','P90 '+Math.round(p90)+'% · Peak '+Math.round(peak)+'%');
+ }else{
+  $('cpuP90').textContent='';
+ }
+ add('path',{d:path,fill:'none',stroke:color,'stroke-width':1.8,'vector-effect':'non-scaling-stroke'});
+ put('cpuAge',cpuHistory.length>1?Math.round(span/1000)+'s ago':'Start');
+}
 function setRing(id,pct,color){
  const el=$(id);if(!el)return;
  const p=Math.max(0,Math.min(100,Number(pct)||0));
  el.style.strokeDashoffset=(RING_CIRC*(1-p/100)).toFixed(2);
  if(color)el.style.stroke=color;
 }
-function renderHomeHealth(){
+function renderHomeHealth(pushSample=false){
  // Temperature comes from telemetry (radio.Temperature)
  const tRaw=Number(radio?.Temperature);
  if(Number.isFinite(tRaw)&&tRaw>0){
   const tColor=tRaw>=65?'#ff6b6b':tRaw>=50?'#f4b663':'#4de08a';
   const tLabel=tRaw>=65?'High thermal load':tRaw>=50?'Warm':'Optimal range';
-  put('homeTemp',Math.round(tRaw)+'°');
-  put('homeTempState',tRaw.toFixed(1)+' °C · '+tLabel);
+  put('homeTemp',tRaw.toFixed(1)+'°C');
+  put('homeTempState',tLabel);
   setRing('ringTemp',((tRaw-20)/70)*100,tColor);
   if($('homeTempState'))$('homeTempState').style.color=tColor;
  }else{
@@ -103,21 +143,29 @@ function renderHomeHealth(){
  if(!sysData)return;
  const cores=sysData.Cores||[];
  const cpuPct=cores.length?Math.round(cores.reduce((a,c)=>a+(c.Percent||0),0)/cores.length):0;
- const cpuColor=cpuPct>=85?'#ff6b6b':cpuPct>=65?'#f4b663':'';
- put('homeCPU',cpuPct+'%');
- put('homeCPULoad','Load '+((sysData.Load||'—')));
- put('homeCPUSub',cores.length+(cores.length===1?' core':' cores')+(sysData.Kernel?' · Kernel '+sysData.Kernel:''));
- setRing('ringCPU',cpuPct,cpuColor||'var(--accent)');
+ const cpuColor=cpuPct>=85?'#ff6b6b':cpuPct>=65?'#f4b663':accentHex();
+ const now=Date.now();
+ if(!cores.length)cpuHistory=[];
+ else if(pushSample||!cpuHistory.length){
+  if(now-cpuHistory.at(-1)?.t>6500)cpuHistory=[];
+  cpuHistory.push({t:now,v:cpuPct});
+  cpuHistory=cpuHistory.filter(p=>now-p.t<60000);
+ }
+ put('homeCPU',cores.length?cpuPct+'%':'—');
+ if($('homeCPU'))$('homeCPU').style.color=cpuPct>=65?cpuColor:'';
+ put('homeCPULoad','Load average  '+(sysData.Load||'—'));
+ $('homeCPUSub').textContent=cores.length?cores.length+(cores.length===1?' core':' cores'):'';
+ drawCPUGraph(cpuColor);
  const memPct=sysData.MemTotal?Math.round((sysData.MemUsed/sysData.MemTotal)*100):0;
  const memColor=memPct>=88?'#ff6b6b':memPct>=72?'#f4b663':'';
- put('homeMem',memPct+'%');
+ put('homeMem',sysData.MemTotal?memPct+'%':'—');
  put('homeMemVal',sysData.MemTotal?fmtBytes(sysData.MemUsed)+' of '+fmtBytes(sysData.MemTotal):'—');
  put('homeMemSub',sysData.SwapTotal>0?'Swap '+fmtBytes(sysData.SwapUsed)+' / '+fmtBytes(sysData.SwapTotal):'Cached '+fmtBytes(sysData.MemCached));
- setRing('ringMem',memPct,memColor||'var(--accent)');
+ setRing('ringMem',memPct,memColor||accentHex());
 }
 function renderSysInfo(){
  renderDeviceDetails();
- renderHomeHealth();
+ renderHomeHealth(true);
  if(!sysData)return;
  // Processor card
  const cores=sysData.Cores||[];
@@ -168,9 +216,12 @@ async function loadSysInfo(manual=false){
  if($('sysRefresh'))$('sysRefresh').disabled=true;
  try{
   const next=await api('sysinfo');
+  if(pageName==='overview'&&paused)return;
+  notice('healthNotice','');
   sysData=next;sysLast=Date.now();
   renderSysInfo();
  }catch{
+  notice('healthNotice',sysData?'CPU and memory readings may be out of date.':'CPU and memory readings are unavailable.');
   renderDeviceDetails();
  }finally{
   sysBusy=false;
@@ -278,7 +329,7 @@ function startSystem(){
    const txt=el('div','themeInfo');
    txt.append(el('strong','',t.name),el('small','',t.desc));
    btn.append(sw,txt);
-   btn.onclick=()=>{localStorage.setItem(THEME_KEY,t.id);applyAppearance();syncThemeUI();toast('Theme: '+t.name)};
+   btn.onclick=()=>{localStorage.setItem(THEME_KEY,t.id);applyAppearance();syncThemeUI();renderHomeHealth();toast('Theme: '+t.name)};
    return btn;
   }));
  }
@@ -293,6 +344,26 @@ function startSystem(){
   applyAppearance();syncThemeUI();
  };
  syncThemeUI();
+ const smallHeader=matchMedia('(max-width:560px)');
+ const placeStatus=()=>{
+  if(smallHeader.matches)document.querySelector('header .top').append($('live'));
+  else document.querySelector('.poll').prepend($('live'));
+ };
+ placeStatus();
+ smallHeader.addEventListener('change',placeStatus);
+ const resetMenu=()=>setSystemMenu(!mobileNav.matches);
+ resetMenu();
+ mobileNav.addEventListener('change',resetMenu);
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!$('systemSub').hidden&&mobileNav.matches){
+   setSystemMenu(false);$('systemToggle').focus();
+  }
+ });
+ function dismissMenu(e){
+  if(mobileNav.matches&&!$('systemGroup').contains(e.target))setSystemMenu(false);
+ }
+ document.addEventListener('pointerdown',dismissMenu);
+ document.addEventListener('focusin',dismissMenu);
  // System dropdown toggle
  if($('systemToggle'))$('systemToggle').onclick=()=>{
   const open=$('systemToggle').getAttribute('aria-expanded')!=='true';
@@ -319,6 +390,6 @@ function startSystem(){
  renderHomeHealth();
  loadSysInfo(true);
  setInterval(()=>{
-  if((pageName==='device'||(pageName==='overview'&&!paused))&&!document.hidden&&!document.querySelector('dialog[open]')&&Date.now()-sysLast>2900)loadSysInfo();
- },3000);
+  if((pageName==='device'||(pageName==='overview'&&!paused))&&!document.hidden&&!document.querySelector('dialog[open]')&&Date.now()-sysLast>1900)loadSysInfo();
+ },2000);
 }

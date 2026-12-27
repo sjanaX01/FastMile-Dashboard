@@ -22,8 +22,7 @@ function showHardware(){
  put('ipaDetails',hw?.IPADetail||'Checking service…');
  switchView('ipaSwitch',hw?.IPA,pending);
  switchView('roamingSwitch',hw?.Roaming,pending);
- switchView('restart','off',pending||!hw);
- $('rebootNow').disabled=$('restart').disabled;
+ $('rebootNow').disabled=pending||!hw||networkWriting;
  $('usbTrial').hidden=!pending;
  $('readSwitches').disabled=networkWriting||checking;
  if(pending){
@@ -129,7 +128,7 @@ function startSwitches(){
  $('settingsDialog').addEventListener('close',()=>{
   switchChoice=null;showHardware()
  });
- $('rebootNow').onclick=$('restart').onclick=()=>{review('reboot');if($('settingsDialog').open)switchView('restart','on')};
+ $('rebootNow').onclick=()=>review('reboot');
  const saved=Number(sessionStorage.getItem('usbTrial'));
  if(saved&&saved>Date.now()-60000){rememberTrial(saved);toPage('settings')}
  setInterval(()=>{

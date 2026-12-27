@@ -21,30 +21,89 @@ function svgPart(parent,tag,attrs){
  for(const [key,value] of Object.entries(attrs))node.setAttribute(key,value);
  parent.append(node);return node
 }
+// Horizontal tangents round the corners without exceeding measured peaks.
+function curve(points){
+ let path='M'+points[0].join(',');
+ for(let i=1;i<points.length;i++){
+  const [a,b]=points[i-1],[x,y]=points[i],dx=(x-a)*.32;
+  path+=' C'+[a+dx,b,x-dx,y,x,y].join(' ');
+ }
+ return path;
+}
+function inspectSample(id){
+ const plot=$(id+'Graph').parentElement,probe=plot.querySelector('.probe');
+ const pos=plot.dataset.position;
+ probe.hidden=pos===undefined||!historyPoints.length;
+ if(probe.hidden)return;
+ const end=historyPoints.at(-1).time,start=historyPoints[0].start;
+ const time=start+Number(pos)*(end-start);
+ const point=historyPoints.reduce((a,b)=>Math.abs(a.time-time)<Math.abs(b.time-time)?a:b);
+ const pct=(point.time-start)/(end-start);
+ probe.style.left=(pct*100)+'%';
+ probe.classList.toggle('flip',pct>.5);
+ probe.firstElementChild.textContent=units(point[id]).join(' ')+' · '+Math.round((end-point.time)/1000)+'s ago';
+}
+function enableInspector(id){
+ const plot=$(id+'Graph').parentElement;
+ let hold;
+ const clear=()=>{clearTimeout(hold);delete plot.dataset.position;inspectSample(id)};
+ plot.onpointermove=plot.onpointerdown=e=>{
+  clearTimeout(hold);
+  const rect=plot.getBoundingClientRect();
+  plot.dataset.position=Math.min(1,Math.max(0,(e.clientX-rect.left)/rect.width));
+  inspectSample(id);
+ };
+ plot.onpointerleave=e=>{
+  if(e.pointerType==='touch')hold=setTimeout(clear,2300);
+  else clear();
+ };
+ plot.onpointercancel=plot.onblur=clear;
+ plot.onkeydown=e=>{
+  if(e.key==='Escape')return clear();
+  if(!historyPoints.length||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+  e.preventDefault();
+  const first=historyPoints[0].start,span=historyPoints.at(-1).time-first;
+  const pos=Number(plot.dataset.position??1);
+  const idx=historyPoints.findIndex(p=>(p.time-first)/span>=pos);
+  const next=e.key==='Home'?0:e.key==='End'?historyPoints.length-1:idx+(e.key==='ArrowLeft'?-1:1);
+  const point=historyPoints[Math.max(0,Math.min(next,historyPoints.length-1))];
+  plot.dataset.position=(point.time-first)/span;
+  inspectSample(id);
+ };
+}
 function drawSpeed(id){
  const chart=$(id+'Graph'),summary=$(id+'Stats'),range=$(id+'Range');
  const values=historyPoints.map(p=>p[id]),[reading,unit]=units(values.at(-1));
  put(id,reading);put(id+'Unit',unit);
+ inspectSample(id);
  chart.replaceChildren();range.replaceChildren();summary.replaceChildren();
  $(id+'P90').textContent='';put(id+'Age','Start');
- if(!values.length){summary.textContent='Waiting for two readings';return}
+ if(!values.length){chart.setAttribute('aria-label','Waiting for data');summary.textContent='Waiting for two readings';return}
  const sorted=values.slice().sort((a,b)=>a-b);
  const percentile=f=>sorted[Math.ceil(sorted.length*f)-1];
  const peak=sorted.at(-1),p90=percentile(.9),max=peak||1;
  const first=historyPoints[0].start,span=historyPoints.at(-1).time-first;
  const x=t=>400*(t-first)/span,y=v=>154-142*v/max;
  const points=[[0,y(values[0])],...historyPoints.map(p=>[x(p.time),y(p[id])])];
- const coords=points.map(p=>p.join(',')).join(' ');
+ const path=curve([[-80,points[0][1]],...points]);
  const grad=svgPart(svgPart(chart,'defs',{}),'linearGradient',{id:id+'Fill',x1:0,x2:0,y1:0,y2:1});
  svgPart(grad,'stop',{offset:0,'stop-color':'currentColor','stop-opacity':.59});
  svgPart(grad,'stop',{offset:1,'stop-color':'currentColor','stop-opacity':.015});
- svgPart(chart,'polygon',{fill:'url(#'+id+'Fill)',stroke:'none',points:'0,160 '+coords+' 400,160'});
+ const area=svgPart(chart,'path',{fill:'url(#'+id+'Fill)',stroke:'none',d:path+' L400,160 H-80 Z'});
  if(values.length>=3){
-  svgPart(chart,'line',{x1:0,x2:400,y1:y(p90),y2:y(p90),stroke:'#999','stroke-width':1,'stroke-dasharray':'4 3'});
-  put(id+'P90','90th percentile · '+units(p90).join(' '))
+  svgPart(chart,'line',{x1:0,x2:400,y1:y(p90),y2:y(p90),stroke:'currentColor','stroke-opacity':.42,'stroke-width':1,'stroke-dasharray':'4 3'});
+  put(id+'P90','P90  '+units(p90).join(' '))
  }
- svgPart(chart,'polyline',{points:coords,'vector-effect':'non-scaling-stroke'});
- for(const [cx,cy] of points.slice(1))svgPart(chart,'circle',{cx:Math.min(397,cx),cy,r:2.25,fill:'currentColor',stroke:'none'});
+ const line=svgPart(chart,'path',{d:path,'vector-effect':'non-scaling-stroke'});
+ const dot=svgPart(chart,'circle',{cx:396,cy:points.at(-1)[1],r:4,fill:'currentColor',stroke:'none'});
+ // Slide in only the newest interval. Keep the inspection cursor aligned to the data.
+ const step=400-points.at(-2)[0];
+ if(motionAllowed.matches&&line.animate&&step<80&&chart.parentElement.dataset.position===undefined){
+  const timing={duration:320,easing:'cubic-bezier(.2,.75,.2,1)'};
+  for(const node of [area,line])node.animate([{transform:'translateX('+step+'px)'},{transform:'none'}],timing);
+  dot.animate([{opacity:0},{opacity:1}],timing);
+ }
+ chart.setAttribute('aria-label',(id==='down'?'Download':'Upload')+' over '+Math.round(span/1000)+' seconds. Peak '+units(peak).join(' '));
  put(id+'Age',Math.round(span/1000)+'s ago');
  const pos=f=>6+388*percentile(f)/max;
  svgPart(range,'line',{x1:6+388*sorted[0]/max,x2:pos(1),y1:15,y2:15});
@@ -64,7 +123,7 @@ function acceptTraffic(t){
   historyPoints=historyPoints.filter(p=>rates.time-p.time<60000);
  }else historyPoints=[];
  for(const id of ['down','up'])drawSpeed(id);
- put('rateStatus',rates?'Updated every 2s · '+historyPoints.length+(historyPoints.length===1?' sample':' samples'):baseline?'Collecting traffic samples…':'Traffic counters unavailable · Retrying')
+ put('rateStatus',rates?'All devices · Updated every 2s':baseline?'Collecting traffic samples…':'Traffic counters unavailable · Retrying')
 }
 function trafficActive(){
  return !paused&&!document.hidden&&!$('dash').hidden&&pageName==='overview'&&!networkWriting
@@ -80,6 +139,7 @@ async function pollTraffic(){
  }finally{fetchingTraffic=false}
 }
 function startTraffic(){
+ for(const id of ['down','up'])enableInspector(id);
  document.addEventListener('visibilitychange',pollTraffic);
  setInterval(pollTraffic,2000);pollTraffic()
 }
